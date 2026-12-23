@@ -1,0 +1,13 @@
+name = "ascension"
+main = "app/worker/index.js"
+compatibility_date = "2026-01-01"
+[assets]
+directory = "./app/dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+[vars]
+APP_ORIGIN = "https://ascension.mgxwotblitz.workers.dev"
+GOOGLE_CLIENT_ID = "REPLACE_WITH_GOOGLE_OAUTH_CLIENT_ID"
+ADMIN_USER_IDS = ""
+# To enable cloud mode, create your private D1/R2 and copy the bindings
+# from wrangler.cloud.example.toml. Never commit GOOGLE_CLIENT_SECRET.

@@ -1,0 +1,1 @@
+Agent portraits: Riot Games, retrieved from https://valorant-api.com/v1/agents (displayIcon). Unofficial fan tracker. Not affiliated with Riot Games.

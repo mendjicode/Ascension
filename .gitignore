@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+!.env.example
+*.local
+*.zip
+.DS_Store
+.dev.vars
+.dev.vars.*
+.wrangler/

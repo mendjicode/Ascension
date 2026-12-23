@@ -1,0 +1,19 @@
+name = "ascension"
+main = "app/worker/index.js"
+compatibility_date = "2026-01-01"
+[assets]
+directory = "./app/dist"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+[vars]
+APP_ORIGIN = "https://ascension.mgxwotblitz.workers.dev"
+GOOGLE_CLIENT_ID = "REPLACE_WITH_GOOGLE_OAUTH_CLIENT_ID"
+ADMIN_USER_IDS = ""
+[[d1_databases]]
+binding = "DB"
+database_name = "ascension"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+migrations_dir = "app/migrations"
+[[r2_buckets]]
+binding = "MEDIA"
+bucket_name = "ascension-media"

@@ -1,5 +1,42 @@
-# Ascension 0.4.1 Mobile
-Static VALORANT mastery tracker. GitHub Pages serves index.html from the main branch root. Browser storage is local to each device. Use in-app JSON export/import to transfer data.
+# ASCENSION 0.5 - Community Update
 
-## Source
-Extract source.zip, copy the root asset files (agent-*, map-*, showcase-*, frame-*, font-*, vfx-*, mark.svg) into its public/ directory, then run npm ci and npm run build -- --base=./. The source archive includes license notices and tests. The public defaults retain game ratings only, not personal history or notes.
+Неофициальный локальный и облачный трекер мастерства. Основа: Ascension 0.4.1 Mobile. Резервная версия 0.4.1 хранится в ветке backup/v0.4.1.
+
+## Локальный запуск
+Запусти `npm start` (Node.js 22+) или `app/START-WINDOWS.bat`. Готовая сборка уже в `app/dist`. Исходники находятся в `app/`. Корневой index.html и статические ресурсы предназначены для GitHub Pages; `npm run build` обновляет обе сборки. Не открывай index.html двойным кликом - требуется HTTP. На локальном сервере работают матрица, галерея, агенты, достижения, мейны, заметки, личная мастерская, профиль и JSON. Онлайн-функции требуют Worker.
+
+Для разработки: `npm ci`, `npm run build`, `npm test` (Node.js 24+ для тестового SQLite-адаптера).
+
+## Обновление существующего сайта
+Перед деплоем на текущий адрес экспортируй JSON старой версии на каждом устройстве. 0.5 использует тот же ключ LocalStorage и автоматически переносит старые заметки в независимый раздел. На новом устройстве без сохранения начинаются пустые оценки. Старый проект 0.4.1 оставлен без изменений.
+
+Медиа находятся в IndexedDB; экспорт JSON включает данные файлов в base64. Импорт сначала валидирует файлы, затем просит подтвердить замену данных. Экспорт/импорт ограничен 150 МБ в одном файле. Для большой библиотеки используй облако. При первом входе выбери локальную или облачную копию. Последующие правки синхронизируются с проверкой номера ревизии. Если другое устройство внесло изменения, перезапись требует выбора пользователя.
+
+## Облачное развёртывание (Cloudflare Workers)
+Не публикуй секреты в GitHub. Все команды выполняются в каталоге проекта. Нужен доступ к своему аккаунту Cloudflare и Google Cloud Console.
+
+1. `npx wrangler login`
+2. Создай D1: `npx wrangler d1 create ascension`. Скопируй `wrangler.cloud.example.toml` поверх `wrangler.toml` и впиши выданный database_id вместо REPLACE_WITH_D1_DATABASE_ID. До этого основной wrangler.toml позволяет развернуть приложение без D1/R2, с локальным сохранением.
+3. Подключи R2 в панели Cloudflare и создай приватный bucket: `npx wrangler r2 bucket create ascension-media`. R2 не нужно открывать публично.
+4. Создай OAuth client ID типа Web application в Google Cloud Console. Добавь разрешённый redirect URI ровно `https://ascension.mgxwotblitz.workers.dev/api/auth/callback` (если используешь другой домен, измени APP_ORIGIN и redirect URI). Настрой экран согласия. В тестовом режиме Google добавь тестовые аккаунты. Впиши client ID в GOOGLE_CLIENT_ID. Секрет добавь только через `npx wrangler secret put GOOGLE_CLIENT_SECRET`.
+5. Выполни миграцию: `npx wrangler d1 migrations apply ascension --remote`.
+6. `npm ci && npm run build`
+7. `npx wrangler deploy`. Для автоматического деплоя из GitHub настрой Build command `npm ci && npm run build`, Deploy command `npx wrangler deploy`. Не загружай только dist: теперь требуется серверный код.
+8. Войди через Google в раздел «Профиль и облако». Сначала протестируй под отдельным аккаунтом/тестовым Worker, включая публикацию, импорт и вход с другого устройства. Регистрация, вход и восстановление доступа происходят через Google; выход доступен для текущего и всех устройств.
+9. Для модерации впиши ID администратора из раздела «Профиль и облако» в ADMIN_USER_IDS (через запятую для нескольких аккаунтов) и повтори deploy. После этого в профиле появится блок жалоб и скрытия публикаций.
+
+Google OAuth: https://developers.google.com/identity/protocols/oauth2/web-server
+Workers Static Assets: https://developers.cloudflare.com/workers/static-assets/
+D1: https://developers.cloudflare.com/d1/
+R2: https://developers.cloudflare.com/r2/
+
+## Архитектура
+- SPA React + Vite. При желании можно использовать локальный режим без аккаунта.
+- Worker API: OAuth code flow, state, PKCE, HttpOnly Secure session cookie; права на файлы и записи проверяются на сервере. Секреты и токены Google не возвращаются клиенту.
+- D1: users, sessions, oauth_states, snapshots, media, lineups, lineup_media, lineup_likes, lineup_reports, rate_limits. Частные оценки, мейны, история, заметки, настройки, коллекции, избранное и достижения хранятся как валидированный JSON-снимок с ревизией, а не в отдельных нормализованных таблицах. Публичные раскидки и связи нормализованы.
+- R2: приватные объекты медиа. Публичный доступ только через видимую публикацию либо публичный аватар. PNG/JPG/WebP до 3 МБ; MP4/WebM до 15 МБ. До 5 файлов на раскидку, 500 медиа и 500 МБ на аккаунт. Проверяются размер, разрешённый MIME и сигнатура. Нет антивирусной перекодировки; перед широким публичным релизом рекомендуется дополнительно настроить Cloudflare WAF, лимиты запросов и правила модерации. Неиспользуемые загруженные медиа пока не очищаются автоматически.
+
+## Проверки
+`npm test` включает существующие тесты, миграцию заметок, валидацию медиа и тесты Worker с SQLite/R2-адаптерами. Для ручной проверки интерфейса можно использовать `app/scripts/smoke-mobile.py` (Python Playwright + установленный Chromium; предварительно запусти локальный сервер). Реальная проверка браузерных разрешений, Google OAuth и Cloudflare D1/R2 обязательна до стабильного релиза. В текущей среде браузерное тестирование недоступно: бинарник Chromium отсутствует. API проверено на локальном адаптере, а не на продуктивной инфраструктуре.
+
+Графические профили Low, Standard и Ultra; исходные 0.4.1 эффекты, рамки и арты сохранены. Для четырёх мейнов используются прежние два ключевых арта и промежуточные стадии эффектов, новых иллюстраций нет.
