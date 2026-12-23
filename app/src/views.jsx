@@ -1,4 +1,5 @@
 import { AgentShowcase } from './showcase/AgentShowcase.jsx'
+import { mapSplash } from './mapArt.js'
 import React, { useState, useEffect } from 'react'
 import {
   Star,
@@ -240,7 +241,7 @@ function MobileMatrix({agents,data,maps,edit}) {
       <div className="map-picker-heading"><b>Карта</b><span>{maps.indexOf(map)+1} / {maps.length}</span></div>
       <div className="map-rail" role="group" aria-label="Выбрать карту">
         {maps.map(m=><button key={m} type="button" aria-pressed={map===m} onClick={e=>{setPicked(m);e.currentTarget.scrollIntoView({block:'nearest',inline:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})}}>
-          <img loading="lazy" src={'./showcase/maps/'+m.toLowerCase()+'.webp'} alt=""/><span>{m}{!ACTIVE.includes(m)&&<small>Архив</small>}</span>
+          <img loading="lazy" src={mapSplash(m)} alt=""/><span>{m}{!ACTIVE.includes(m)&&<small>Архив</small>}</span>
         </button>)}
       </div>
     </div>
