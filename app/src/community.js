@@ -38,7 +38,7 @@ export function cleanLineup(v){
 export function cleanProfile(v={}){
  const avatar=v.avatar?cleanMedia(v.avatar):null
  if(avatar&&!avatar.type.startsWith('image/'))throw Error('Аватар должен быть изображением')
- return {nickname:cleanText(v.nickname??'',40,'ник'),bio:cleanText(v.bio??'',400,'описание'),public:v.public===true,avatar,favoriteMaps:[...new Set(list(v.favoriteMaps??[],MAPS.length,x=>opt(x,MAPS,'карта')).filter(Boolean))]}
+ return {nickname:cleanText(v.nickname??'',40,'ник'),bio:cleanText(v.bio??'',400,'описание'),public:v.public===true,avatar}
 }
 export function cleanCommunity(v){
  if(!v||typeof v!=='object')throw Error('Неверные данные сообщества')
