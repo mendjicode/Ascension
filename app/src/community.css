@@ -70,3 +70,50 @@
 @media(max-width:480px){.welcome-screen{padding:14px}.welcome-card{padding:23px 18px;border-radius:13px}}
 
 aside .sidebar-account{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;margin-bottom:8px;border:1px solid #66538f;border-radius:8px;background:linear-gradient(120deg,#29213e,#191b2a);color:#e6ddff;text-decoration:none}.sidebar-account span{display:grid;gap:4px;min-width:0}.sidebar-account b{overflow:hidden;text-overflow:ellipsis}.sidebar-account small{font-size:11px;color:#a89bc6}.sidebar-account:hover,.sidebar-account[aria-current=page]{border-color:#b9a2ff;box-shadow:0 0 16px #9570ff30}.guest-account{max-width:560px}.welcome-screen{background:linear-gradient(90deg,#090b15f5 0%,#101021d9 42%,#100c2280 100%),url('../public/showcase/omen8.webp') center right/cover no-repeat;justify-items:start;padding-inline:clamp(20px,8vw,150px)}.welcome-card{background:linear-gradient(145deg,#171b2aeb,#10131fe8);backdrop-filter:blur(16px);border-color:#7963a877;box-shadow:0 28px 100px #000b,0 0 60px #7963a81a}@media(max-width:767px){.welcome-screen{justify-items:center;padding:18px;background-position:center,65% center}.welcome-card{margin:auto}}
+
+/* Consistent interaction feedback on desktop and touch screens. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(button:not(.backdrop), a.btn, nav a, .sidebar-account, .sidebar-pool a, .mobile-nav a, .agent-card, .agent-link, .mobile-agent-link, .explore, .ev-back, .import):not(:disabled, [aria-disabled="true"]) {
+    transition:
+      scale 240ms cubic-bezier(.2,.8,.25,1.12),
+      transform 240ms cubic-bezier(.2,.8,.25,1),
+      background-color 200ms ease,
+      color 200ms ease,
+      border-color 200ms ease,
+      box-shadow 220ms ease,
+      filter 200ms ease;
+    touch-action: manipulation;
+  }
+  :is(button:not(.backdrop), a.btn, nav a, .sidebar-account, .sidebar-pool a, .mobile-nav a, .agent-card, .agent-link, .mobile-agent-link, .explore, .ev-back, .import):not(:disabled, [aria-disabled="true"]):active {
+    scale: .96;
+    filter: brightness(1.13);
+    transition-duration: 90ms, 90ms, 110ms, 110ms, 110ms, 110ms, 110ms;
+    transition-timing-function: ease-out;
+  }
+  :is(a.agent-card, button.ev-map, button.lineup-cover, button.rating):not(:disabled, [aria-disabled="true"]):active {
+    scale: .98;
+  }
+  .map-rail img { transition: opacity 220ms ease; }
+  .switch i { transition: background-color 200ms ease; }
+  .switch i:before { margin-left: 0; transition: transform 230ms cubic-bezier(.2,.8,.25,1.12); }
+  .switch[aria-checked='true'] i:before { margin-left: 0; transform: translateX(18px); }
+  @media (hover: hover) and (pointer: fine) {
+    :is(.btn, nav a, .sidebar-account, .sidebar-pool a, .scope button, .tabs button, .ev-tabs button, .pool-edit, .map-rail button, .explore):not(:disabled, [aria-disabled="true"]):hover:not(:active) {
+      filter: brightness(1.09);
+    }
+  }
+  @media (max-width:767px) {
+    /* Supersede the old abrupt transform, including on nested icons. */
+    .mobile-nav :active { transform: none; }
+    .mobile-rating:active, .ev-map:active { transform: none; }
+  }
+}
+/* Never animate nested icons independently on touch. */
+@media (max-width:767px) {
+  .mobile-nav :is(a,button) :active { transform: none; background: transparent; }
+}
+@media (prefers-reduced-motion: reduce) {
+  :is(button, a.btn, nav a, .sidebar-account, .sidebar-pool a, .mobile-nav a, .agent-card, .agent-link, .mobile-agent-link, .explore, .ev-back, .import) {
+    scale: none !important;
+  }
+}
