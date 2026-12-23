@@ -78,7 +78,7 @@ function Bar({ n, tint }) {
     </div>
   )
 }
-export function Sidebar({ page, agent, data, maps, settings, problem, open, close, editMains }) {
+export function Sidebar({ page, agent, data, maps, settings, problem, open, close, editMains, user }) {
   return (
     <>
       {open && <button className="backdrop" aria-label="Закрыть меню" onClick={close} />}
@@ -90,7 +90,7 @@ export function Sidebar({ page, agent, data, maps, settings, problem, open, clos
           </div>
         </a>
         <nav>
-          {NAV.map(([id, text, Icon]) => (
+          {NAV.filter(([id])=>id!=='profile').map(([id, text, Icon]) => (
             <a
               key={id}
               href={'#' + id}
@@ -112,7 +112,7 @@ export function Sidebar({ page, agent, data, maps, settings, problem, open, clos
             </a>
           ))}
         </div>
-        <div className="sidebar-foot">
+        <div className="sidebar-foot"><a className="sidebar-account" href="#profile" onClick={close} aria-current={page==="profile"?"page":undefined}><span><b>{user?(data.community?.profile?.nickname||user.nickname||"Профиль"):"Гость"}</b><small>{user?"Мой аккаунт":"Локальный режим"}</small></span><ChevronRight size={16}/></a>
           <button onClick={settings}>
             <SlidersHorizontal />
             Графика
