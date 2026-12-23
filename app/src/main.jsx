@@ -27,7 +27,7 @@ import { EvolutionNotice } from './showcase/AgentShowcase'
 import {migrateCommunity,cleanCommunity} from './community.js'
 import {packBackup,restoreMedia} from './media.js'
 import {useCloud} from './cloud.js'
-import {Notes,Workshop,Profile,PublicProfile} from './CommunityViews.jsx'
+import {Notes,Workshop,Profile,PublicProfile,Welcome} from './CommunityViews.jsx'
 import './style.css'
 import './effects/effects.css'
 import "./showcase/showcase.css"
@@ -243,6 +243,14 @@ function App() {
     if(p)update({quality:[0,1,2,3].includes(p.quality)?p.quality:1,quiet:p.quiet===true,monitor:p.monitor===true})
     return true
   })
+  const [welcome,setWelcome] = useState(() => localStorage.getItem('ascension-entry-mode') !== 'guest')
+  useEffect(() => { if (cloud.session?.user) setWelcome(false) }, [cloud.session?.user?.id])
+  function enterGuest() {
+    localStorage.setItem('ascension-entry-mode','guest')
+    setWelcome(false)
+    if (location.hash) location.hash = 'matrix'
+  }
+  if (welcome && !cloud.session?.user) return <Welcome cloud={cloud} onGuest={enterGuest}/>
   function save(name, map, value) {
     const prev = getScore(data, name, map)
     const next = changeScore(data,name,map,value)
@@ -343,7 +351,7 @@ function App() {
         {page === 'achievements' && <Achievements data={data}/>} 
         {page === 'history' && <Activity data={data.history} search />}
         {page === 'notes' && <Notes data={data} save={saveCommunity}/>}
-        {page === 'workshop' && <Workshop key={loc.id||"workshop"} initialId={loc.id} data={data} save={saveCommunity} cloud={cloud}/>}
+        {page === 'workshop' && (cloud.session?.user ? <Workshop key={loc.id||"workshop"} initialId={loc.id} data={data} save={saveCommunity} cloud={cloud}/> : <section className="community-page"><article className="panel community-empty"><BookOpen size={35}/><h2>Мастерская доступна после входа</h2><p>Войди через Google, чтобы пользоваться раскидками сообщества.</p><button className="btn primary" disabled={!cloud.session?.configured} onClick={()=>location.href='/api/auth/start'}>Войти / создать аккаунт</button></article></section>)}
         {page === 'profile' && <Profile data={data} save={saveCommunity} cloud={cloud} download={download}/>}
         {page === 'player' && <PublicProfile key={loc.id} id={loc.id}/>}
         {page === 'backup' && (
