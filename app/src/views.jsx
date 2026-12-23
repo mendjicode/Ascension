@@ -89,6 +89,7 @@ export function Sidebar({ page, agent, data, maps, settings, problem, open, clos
             ASCENSION<small>VALORANT MASTERY</small>
           </div>
         </a>
+        <a className="sidebar-account" href="#profile" onClick={close} aria-current={page==="profile"?"page":undefined}><span><b>{user?(data.community?.profile?.nickname||user.nickname||"Профиль"):"Гость"}</b><small>{user?"Мой аккаунт":"Локальный режим"}</small></span><ChevronRight size={16}/></a>
         <nav>
           {NAV.filter(([id])=>id!=='profile').map(([id, text, Icon]) => (
             <a
@@ -112,7 +113,7 @@ export function Sidebar({ page, agent, data, maps, settings, problem, open, clos
             </a>
           ))}
         </div>
-        <div className="sidebar-foot"><a className="sidebar-account" href="#profile" onClick={close} aria-current={page==="profile"?"page":undefined}><span><b>{user?(data.community?.profile?.nickname||user.nickname||"Профиль"):"Гость"}</b><small>{user?"Мой аккаунт":"Локальный режим"}</small></span><ChevronRight size={16}/></a>
+        <div className="sidebar-foot">
           <button onClick={settings}>
             <SlidersHorizontal />
             Графика
