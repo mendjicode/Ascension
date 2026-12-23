@@ -33,6 +33,7 @@ import './effects/effects.css'
 import "./showcase/showcase.css"
 import "./mobile.css"
 import "./community.css"
+import { installButtonPulse } from "./buttonPulse.js"
 
 const storage = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }
 const pageNames = {
@@ -112,6 +113,7 @@ function App() {
   const [snapshot, setSnapshot] = useState(() => {const s=openData(storage);return {...s,data:migrateCommunity(s.data)}})
   const { data, raw, error, damaged } = snapshot
   const [prefs, setPrefs] = useState(() => readPreferences(storage))
+  useEffect(() => installButtonPulse(prefs.quiet), [prefs.quiet])
   const [loc, setLoc] = useState(route)
   const { page, agent } = loc
   const [maps, setMaps] = useState(ACTIVE),

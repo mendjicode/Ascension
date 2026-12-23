@@ -82,7 +82,7 @@ export function Sidebar({ page, agent, data, maps, settings, problem, open, clos
   return (
     <>
       {open && <button className="backdrop" aria-label="Закрыть меню" onClick={close} />}
-      <aside className={open ? 'open' : ''}>
+      <aside className={'app-sidebar' + (open ? ' open' : '')} aria-label="Навигация Ascension">
         <a className="brand" href="#matrix" onClick={close}>
           <img src="./mark.svg" alt="" />
           <div>
@@ -90,7 +90,7 @@ export function Sidebar({ page, agent, data, maps, settings, problem, open, clos
           </div>
         </a>
         <a className="sidebar-account" href="#profile" onClick={close} aria-current={page==="profile"?"page":undefined}><span><b>{user?(data.community?.profile?.nickname||user.nickname||"Профиль"):"Гость"}</b><small>{user?"Мой аккаунт":"Локальный режим"}</small></span><ChevronRight size={16}/></a>
-        <nav>
+        <nav aria-label="Разделы">
           {NAV.filter(([id])=>id!=='profile').map(([id, text, Icon]) => (
             <a
               key={id}
@@ -98,20 +98,21 @@ export function Sidebar({ page, agent, data, maps, settings, problem, open, clos
               onClick={close}
               aria-current={(page === 'agent' ? 'agents' : page) === id ? 'page' : undefined}
             >
-              <Icon />
-              {text}
+              <span className="nav-icon"><Icon /></span>
+              <span className="nav-label">{text}</span>
             </a>
           ))}
         </nav>
         <div className="sidebar-pool">
           <h4 className="pool-heading">Мой пул <button className="pool-edit" title="Изменить мейнов" aria-label="Изменить мейнов" onClick={editMains}><Pencil size={14}/></button></h4>
-          {mainsOf(data).map((name) => (
-            <a href={href(name)} key={name} onClick={close} className={agent === name ? 'current' : ''}>
+          {mainsOf(data).map((name) => {
+            const progress = score(data, name, maps)
+            return <a href={href(name)} key={name} onClick={close} className={agent === name ? 'current' : ''} style={{'--main-tone':roleOf(name).color}}>
               <Pic name={name} />
-              {name}
-              <span>{score(data, name, maps)}%</span>
+              <span className="pool-info"><b>{name}</b><span className="pool-track" aria-hidden="true"><i style={{width:progress+'%'}} /></span></span>
+              <span className="pool-percent">{progress}%</span>
             </a>
-          ))}
+          })}
         </div>
         <div className="sidebar-foot">
           <button onClick={settings}>
