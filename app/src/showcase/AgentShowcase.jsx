@@ -4,6 +4,7 @@ import { ACTIVE, KEY, LEVELS, MAX_LEVEL, getScore } from '../data.js'
 import { profileOf, poseOf, stageOf, STAGES, LIGHT } from './profiles.js'
 import { Badge, Frame, Insignia, roles } from './Frame.jsx'
 import { drawEnergy } from './energy.js'
+import { mapSplash } from '../mapArt.js'
 
 function Artwork({ profile, stage, prefs, blocked }) {
   const img = useRef(null),
@@ -138,7 +139,7 @@ function Matrix({ data, maps, agent, edit, stage, profile }) {
             style={{ '--value': score / 8 }}
           >
             <span className="ev-land">
-              <img alt="" loading="lazy" src={'./showcase/maps/' + map.toLowerCase() + '.webp'} />
+              <img alt="" loading="lazy" src={mapSplash(map)} />
               {archived && <small>Архив</small>}
               {note && <StickyNote size={15} />}
             </span>
