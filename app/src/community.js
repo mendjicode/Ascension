@@ -4,7 +4,7 @@ export const MAX_VIDEO = 15 * 1024 * 1024
 export const MEDIA_TYPES = ['image/jpeg','image/png','image/webp','video/mp4','video/webm']
 export const SIDES = ['Attack','Defense']
 export const DIFFICULTIES = ['Легко','Средне','Сложно']
-export const emptyCommunity = () => ({notes:[],lineups:[],collections:[],profile:{nickname:'',bio:'',public:false,avatar:null,favoriteMaps:[]}})
+export const emptyCommunity = () => ({notes:[],lineups:[],collections:[],profile:{nickname:'',bio:'',public:false,avatar:null}})
 export const uid = () => crypto.randomUUID()
 export const now = () => new Date().toISOString()
 const names = () => AGENTS.map(a=>a.name)
