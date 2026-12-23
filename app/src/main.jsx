@@ -250,6 +250,7 @@ function App() {
     setWelcome(false)
     if (location.hash) location.hash = 'matrix'
   }
+  function exitGuest(){ localStorage.removeItem('ascension-entry-mode'); location.hash='matrix'; setWelcome(true) }
   if (welcome && !cloud.session?.user) return <Welcome cloud={cloud} onGuest={enterGuest}/>
   function save(name, map, value) {
     const prev = getScore(data, name, map)
@@ -292,7 +293,7 @@ function App() {
   const hasScope = ['matrix', 'agent', 'agents', 'stats'].includes(page)
   return (
     <>
-      <Sidebar {...{ page, agent, data, maps, settings, problem }} open={menu} close={() => setMenu(false)} editMains={()=>{setMenu(false); if(error) say(error,true);else setDialog({type:"mains"})}} />
+      <Sidebar {...{ page, agent, data, maps, settings, problem }} user={cloud.session?.user} open={menu} close={() => setMenu(false)} editMains={()=>{setMenu(false); if(error) say(error,true);else setDialog({type:"mains"})}} />
       <main data-still={prefs.quiet || !!dialog || !!reward}>
         <header>
           <button
@@ -352,7 +353,7 @@ function App() {
         {page === 'history' && <Activity data={data.history} search />}
         {page === 'notes' && <Notes data={data} save={saveCommunity}/>}
         {page === 'workshop' && (cloud.session?.user ? <Workshop key={loc.id||"workshop"} initialId={loc.id} data={data} save={saveCommunity} cloud={cloud}/> : <section className="community-page"><article className="panel community-empty"><BookOpen size={35}/><h2>Мастерская доступна после входа</h2><p>Войди через Google, чтобы пользоваться раскидками сообщества.</p><button className="btn primary" disabled={!cloud.session?.configured} onClick={()=>location.href='/api/auth/start'}>Войти / создать аккаунт</button></article></section>)}
-        {page === 'profile' && <Profile data={data} save={saveCommunity} cloud={cloud} download={download}/>}
+        {page === 'profile' && <Profile data={data} save={saveCommunity} cloud={cloud} download={download} onExitGuest={exitGuest}/>}
         {page === 'player' && <PublicProfile key={loc.id} id={loc.id}/>}
         {page === 'backup' && (
           <Backup
