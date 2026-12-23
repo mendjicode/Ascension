@@ -991,11 +991,6 @@ main[data-still='true'] .ev-wash {
 .ev-content:has(.ev-matrix) {
   padding-bottom: clamp(16px, 2.85cqw, 60px);
 }
-.ev-map:nth-child(3) img,
-.ev-map:nth-child(6) img,
-.ev-map:nth-child(n + 8):not(:nth-child(8)):not(:nth-child(13)) img {
-  filter: grayscale(calc(1 - var(--power))) brightness(calc(1.42 + 0.79 * var(--value) + 0.21 * var(--power)));
-}
 .ev-art,
 .ev-energy {
   mask-image: linear-gradient(90deg, transparent 7%, #000 26%);
