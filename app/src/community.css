@@ -50,3 +50,21 @@
 @media(max-width:900px){.profile-grid{grid-template-columns:1fr}}
 @media(max-width:767px){.community-page{gap:12px}.community-form,.community-filter,.community-detail,.collections,.note-card,.public-profile{padding:14px;gap:12px}.community-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.community-heading h2{font-size:23px}.community-actions .btn{min-height:42px}.community-tabs button{flex:1;justify-content:center;padding:11px 7px;font-size:12px}.community-field input,.community-field textarea,.community-field select{font-size:16px}.community-grid{gap:12px}.profile-stats span{font-size:10px}}
 @media(max-width:350px){.community-fields{grid-template-columns:1fr}}
+
+/* Welcome / account entry */
+.welcome-screen{min-height:100dvh;display:grid;place-items:center;padding:28px 18px;background:radial-gradient(ellipse at 50% 12%,#242047 0%,#111522 43%,#090b12 100%);box-sizing:border-box}
+.welcome-card{width:min(100%,560px);padding:clamp(24px,5vw,46px);border:1px solid #343953;border-radius:18px;background:linear-gradient(145deg,#171b2aef,#10131ff5);box-shadow:0 28px 100px #0009;display:flex;flex-direction:column;gap:15px;box-sizing:border-box}
+.welcome-mark{display:flex;align-items:center;gap:9px;color:#b8a7ff;font-weight:800;letter-spacing:.18em;font-size:13px}
+.welcome-card>.community-kicker{margin:12px 0 0}
+.welcome-card h1{font-size:clamp(30px,6vw,46px);line-height:1.04;letter-spacing:-.045em;margin:0;max-width:470px}
+.welcome-lead{color:#aeb8d0;line-height:1.55;margin:0}
+.welcome-actions{display:grid;gap:11px;margin-top:8px}
+.welcome-google,.welcome-guest{min-height:50px;justify-content:center;width:100%}
+.welcome-divider{display:flex;align-items:center;gap:12px;color:#77819b;font-size:12px}
+.welcome-divider:before,.welcome-divider:after{content:'';height:1px;background:#30364a;flex:1}
+.welcome-warning{display:flex;align-items:flex-start;gap:11px;padding:14px;border:1px solid #66563c;background:#211d19;border-radius:9px;color:#d9c8a9}
+.welcome-warning>svg{flex:0 0 auto;color:#e3bd78}
+.welcome-warning b{font-size:13px}
+.welcome-warning p{font-size:12px;line-height:1.5;color:#c0b39d;margin:5px 0 0}
+.welcome-foot{font-size:11px;color:#77819b;text-align:center;margin:0}
+@media(max-width:480px){.welcome-screen{padding:14px}.welcome-card{padding:23px 18px;border-radius:13px}}
