@@ -1,5 +1,5 @@
 // Short, repeatable light pulse without changing layout or delaying the action.
-const targetSelector = 'button:not(.backdrop), a.btn, .app-sidebar a, .mobile-nav a, .agent-card, .agent-link, .mobile-agent-link, .explore, .ev-back'
+const targetSelector = 'button:not(.backdrop), a.btn, .app-sidebar a:not(.brand), .mobile-nav a, .agent-card, .agent-link, .mobile-agent-link, .explore, .ev-back'
 
 export function installButtonPulse(quiet = false) {
   if (quiet) return
@@ -8,7 +8,7 @@ export function installButtonPulse(quiet = false) {
   function click(event) {
     if (reduce.matches || event.defaultPrevented || !(event.target instanceof Element)) return
     const button = event.target.closest(targetSelector)
-    if (!button || button.matches(':disabled,[aria-disabled="true"]') || typeof button.animate !== 'function') return
+    if (!button || button.matches('.brand,:disabled,[aria-disabled="true"]') || typeof button.animate !== 'function') return
     current.get(button)?.cancel()
     const style = getComputedStyle(button)
     const tone = style.getPropertyValue('--click-glow').trim() || style.getPropertyValue('--hue').trim() || '#aa8cff'

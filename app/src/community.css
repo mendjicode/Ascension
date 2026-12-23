@@ -332,3 +332,59 @@ aside .sidebar-account{display:flex;align-items:center;justify-content:space-bet
 @media (prefers-reduced-motion: reduce) {
   .app-sidebar .nav-icon, .app-sidebar .pool-track i { transition: none; }
 }
+
+/* A fixed, bevelled alloy rail along the outer edge of the navigation.
+   The edge is decorative; it neither changes the scroll area nor captures taps. */
+.app-sidebar { --rail-edge: var(--drawer); border-right-color: #50495f; }
+.app-sidebar::before, .app-sidebar::after {
+  content: '';
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  pointer-events: none;
+  z-index: 1;
+}
+.app-sidebar::before {
+  left: calc(var(--rail-edge) - 5px);
+  width: 14px;
+  background:
+    linear-gradient(90deg, #12131b 0%, #55566a 17%, #222637 30%, #9c91b0 43%, #4f475f 52%, #171a28 75%, #0c0e18 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 25px, 72% 36px,
+    72% calc(50% - 44px), 100% calc(50% - 30px), 100% calc(50% + 30px),
+    72% calc(50% + 44px), 72% calc(100% - 36px), 100% calc(100% - 25px),
+    100% 100%, 0 100%);
+}
+.app-sidebar::after {
+  left: calc(var(--rail-edge) - 2px);
+  width: 7px;
+  background:
+    linear-gradient(145deg, #fff1fe 0%, #ff8faa 36%, #9e64c7 70%, #473057 100%) center top / 100% 23px no-repeat,
+    linear-gradient(35deg, #fff1fe 0%, #b59cfd 45%, #6f457f 74%, #30253f 100%) center bottom / 100% 23px no-repeat,
+    linear-gradient(165deg, #744779 0%, #ff96bc 24%, #fff1fe 50%, #b197f6 76%, #65497e 100%) center / 100% 64px no-repeat,
+    repeating-linear-gradient(180deg, #8e829f 0px, #51495e 1px, #51495e 15px, #b4a1bf 16px, #242634 17px, #242634 23px) center / 2px 100% no-repeat;
+  clip-path: polygon(0 0, 100% 0, 100% 23px, 45% 36px,
+    45% calc(50% - 32px), 100% calc(50% - 22px), 100% calc(50% + 22px),
+    45% calc(50% + 32px), 45% calc(100% - 36px), 100% calc(100% - 23px),
+    100% 100%, 0 100%);
+  filter: drop-shadow(0 0 4px #b397ed80);
+}
+@media (max-width:1040px) {
+  .app-sidebar.open { --rail-edge: min(292px,86vw); }
+}
+
+/* The renderer uses ONE screen-space canvas at z-index 1. Transforming,
+   scaling or filtering a film host would trap its labels below that canvas.
+   Keep the host in the existing stacking context and animate only its frame. */
+:is(.rating, .tier-option, button:has(.film)) {
+  scale: none !important;
+  transform: none !important;
+  filter: none !important;
+}
+.rating > strong, .tier-option > strong, .tier-option > .choice-name { z-index: 3; }
+.tier-option > .selected-check { z-index: 4; }
+@media (prefers-reduced-motion: no-preference) {
+  .tier-option > .shade, .rating > .rim { transition: box-shadow 180ms ease; }
+  .tier-option:active > .shade, .rating:active > .rim {
+    box-shadow: inset 0 0 0 2px var(--hue), inset 0 0 14px color-mix(in srgb,var(--hue) 28%,transparent);
+  }
+}

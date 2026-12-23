@@ -9,8 +9,9 @@ test('button pulse repeats, ignores disabled/reduced motion and cleans up', () =
   const mq={matches:false,addEventListener(_,fn){change=fn},removeEventListener(){change=null}}
   class MockElement {
     disabled=false
+    brand=false
     closest(){return this}
-    matches(){return this.disabled}
+    matches(selector){return this.disabled || (this.brand && selector.includes('.brand'))}
     animate(frames, opts){
       let reject
       const animation={frames,opts,cancelled:false,finished:new Promise((_,r)=>{reject=r}),cancel(){this.cancelled=true;reject(new Error('cancelled'))}}
@@ -37,6 +38,10 @@ test('button pulse repeats, ignores disabled/reduced motion and cleans up', () =
     listener(event)
     assert.equal(created.length,2)
     button.disabled=false
+    button.brand=true
+    listener(event)
+    assert.equal(created.length,2, 'brand never emits a click pulse')
+    button.brand=false
     mq.matches=true
     change()
     assert.equal(created[1].cancelled,true)
