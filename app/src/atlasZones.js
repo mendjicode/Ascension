@@ -61,7 +61,9 @@ export function paintZoneGrid(ids,alpha,width,height,colors,active=-1){
       (y>0&&ids[i-width]!==id)||(y<height-1&&ids[i+width]!==id)
     const hovered=active===id,dimmed=active>=0&&!hovered
     out[o]=color[0];out[o+1]=color[1];out[o+2]=color[2]
-    out[o+3]=Math.round((edge?(hovered?245:dimmed?115:210):(hovered?155:dimmed?57:102))*alpha[i]/255)
+    const hatch=((x+y)%10)<2
+    const fill=edge?(hovered?248:dimmed?125:225):(hatch?(hovered?190:dimmed?92:155):(hovered?105:dimmed?34:66))
+    out[o+3]=Math.round(fill*alpha[i]/255)
   }
   return out
 }
