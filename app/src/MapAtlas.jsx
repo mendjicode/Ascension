@@ -17,6 +17,7 @@ export function MapAtlas(){
   const [revision,retry]=useState(0)
   const [query,setQuery]=useState('')
   const [group,setGroup]=useState('')
+  const [activeBlock,setActiveBlock]=useState(null)
   const [selected,setSelected]=useState(null)
   const [zoom,setZoom]=useState(()=>smallScreen()?1.75:1)
   const [broken,setBroken]=useState(false)
@@ -26,7 +27,7 @@ export function MapAtlas(){
   const stage=useRef(null)
   useEffect(()=>{
     let cancelled=false
-    setLoading(true);setError('');setCatalog(null);setGroup('');setQuery('');setSelected(null);setBroken(false);setLoaded(false)
+    setLoading(true);setError('');setCatalog(null);setGroup('');setActiveBlock(null);setQuery('');setSelected(null);setBroken(false);setLoaded(false)
     loadAtlas(language).then(result=>{
       if(!cancelled){setCatalog(result);setLoading(false)}
     }).catch(()=>{
@@ -36,13 +37,18 @@ export function MapAtlas(){
   },[language,revision])
   const map=catalog?.[name]
   const groups=useMemo(()=>[...new Map((map?.positions||[]).map(p=>[p.type,p.group])).entries()],[map])
+  const blocks=useMemo(()=>{
+    const defs=[['A','A Site'],['B','B Site'],['C','C Site'],['Mid','Mid'],['DefenderSide','CT Spawn'],['AttackerSide','T Spawn']]
+    return defs.map(([key,label])=>({key,label,count:(map?.positions||[]).filter(p=>p.type===key).length})).filter(x=>x.count>0)
+  },[map])
+  const blockPositions=useMemo(()=>activeBlock?(map?.positions||[]).filter(p=>p.type===activeBlock):[],[map,activeBlock])
   const positions=useMemo(()=>{
     const search=query.trim().toLocaleLowerCase()
-    return (map?.positions||[]).filter(p=>(!group||p.type===group)&&(!search||p.text.toLocaleLowerCase().includes(search)))
-  },[map,group,query])
+    return (activeBlock?blockPositions:(map?.positions||[])).filter(p=>(!group||p.type===group)&&(!search||p.text.toLocaleLowerCase().includes(search)))
+  },[map,group,query,activeBlock,blockPositions])
   const selectMap=next=>{
     if(next===name)return
-    setName(next);setGroup('');setQuery('');setSelected(null);setBroken(false);setLoaded(false);setRatio(1)
+    setName(next);setGroup('');setActiveBlock(null);setQuery('');setSelected(null);setBroken(false);setLoaded(false);setRatio(1)
     setZoom(smallScreen()?1.75:1)
   }
   useEffect(()=>{
@@ -104,13 +110,27 @@ export function MapAtlas(){
         <div className="atlas-map-foot"><span>Нажми на зону A, B или Mid, чтобы приблизить её. Прокручивай для осмотра.</span><a href="https://valorant-api.com/" target="_blank" rel="noreferrer">Данные: Valorant-API</a></div>
       </article>
       <article className="panel atlas-positions">
-        <div className="atlas-positions-title"><h2><MapPin size={18}/> Позиции</h2><span>{positions.length}/{map?.positions.length||0}</span></div>
-        <label className="atlas-search"><Search size={17}/><input aria-label="Поиск позиции" placeholder="Поиск позиции" value={query} onChange={e=>{setQuery(e.target.value);setSelected(null)}}/>{query&&<button type="button" aria-label="Очистить" onClick={()=>setQuery('')}><X size={15}/></button>}</label>
-        <div className="atlas-groups"><button aria-pressed={!group} onClick={()=>{setGroup('');setSelected(null);setZoom(1)}}>Вся карта</button>{groups.map(([type,label])=><button key={type} aria-pressed={type===group} style={{'--marker-tone':toneFor(type)}} onClick={()=>{setGroup(type);setSelected(null);setZoom(2.25)}}>{label}</button>)}</div>
-        <div className="atlas-position-list">
-          {positions.map(p=><button key={p.id} className="atlas-position" style={{'--marker-tone':toneFor(p.type)}} aria-pressed={selected===p.id} onClick={()=>focusPosition(p)}><span className="atlas-list-dot"/>{p.text}</button>)}
-          {!loading&&!positions.length&&<p className="atlas-no-positions">{map?.positions.length?'Ничего не найдено':'Нет доступных позиций'}</p>}
+        <div className="atlas-positions-title">
+          {activeBlock
+            ? <button className="atlas-back" onClick={()=>{setActiveBlock(null);setQuery('');setSelected(null)}}>← Все блоки</button>
+            : <h2><MapPin size={18}/> Блоки карты</h2>}
+          <span>{activeBlock?positions.length+' позиций':blocks.length+' блоков'}</span>
         </div>
+        {!activeBlock ? <>
+          <p className="atlas-block-hint">Выбери крупную область карты, чтобы открыть её позиции.</p>
+          <div className="atlas-block-grid">
+            {blocks.map(b=><button key={b.key} className="atlas-block-card" style={{'--marker-tone':toneFor(b.key)}} onClick={()=>{setActiveBlock(b.key);setGroup('');setQuery('');setSelected(null);setZoom(2.25)}}>
+              <span className="atlas-block-name">{b.label}</span><span className="atlas-block-count">{b.count} позиций</span><span className="atlas-block-open">Открыть область ↗</span>
+            </button>)}
+          </div>
+        </> : <>
+          <div className="atlas-active-block" style={{'--marker-tone':toneFor(activeBlock)}}>{blocks.find(b=>b.key===activeBlock)?.label}</div>
+          <label className="atlas-search"><Search size={17}/><input aria-label="Поиск позиции" placeholder="Поиск внутри блока" value={query} onChange={e=>{setQuery(e.target.value);setSelected(null)}}/>{query&&<button type="button" aria-label="Очистить" onClick={()=>setQuery('')}><X size={15}/></button>}</label>
+          <div className="atlas-position-list">
+            {positions.map(p=><button key={p.id} className="atlas-position" style={{'--marker-tone':toneFor(p.type)}} aria-pressed={selected===p.id} onClick={()=>setSelected(selected===p.id?null:p.id)}><span className="atlas-list-dot"/>{p.region}</button>)}
+            {!positions.length&&<p className="atlas-no-positions">В этом блоке пока нет позиций.</p>}
+          </div>
+        </>}
       </article>
     </div>
   </section>
