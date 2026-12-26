@@ -16,6 +16,8 @@ export function MapAtlas(){
   const [revision,retry]=useState(0)
   const [query,setQuery]=useState('')
   const [activeBlock,setActiveBlock]=useState(null)
+  const [zoomPhase,setZoomPhase]=useState('overview')
+  const zoomTimer=useRef(null)
   const [hovered,setHovered]=useState(null)
   const [selected,setSelected]=useState(null)
   const [broken,setBroken]=useState(false)
@@ -36,15 +38,17 @@ export function MapAtlas(){
   const map=catalog?.[name]
   const blocks=useMemo(()=>buildMapBlocks(map?.positions),[map])
   const block=blocks.find(b=>b.key===activeBlock)
+  const zoomBlock=zoomPhase==='closing'?null:block
   const positions=useMemo(()=>{
     const search=query.trim().toLocaleLowerCase()
     return (block?.points||[]).filter(p=>!search||p.text.toLocaleLowerCase().includes(search))
   },[block,query])
-  const frame=useMemo(()=>fitBlockFrame(block,size.width,size.height,ratio),[block,size.width,size.height,ratio])
+  const frame=useMemo(()=>fitBlockFrame(zoomBlock,size.width,size.height,ratio),[zoomBlock,size.width,size.height,ratio])
   const labels=useMemo(()=>layoutBlockLabels(block?.points||[],frame,size.width,size.height),[block,frame,size.width,size.height])
+  useEffect(()=>()=>{if(zoomTimer.current)clearTimeout(zoomTimer.current)},[])
   const selectMap=next=>{
     if(next===name)return
-    setName(next);setHovered(null);setActiveBlock(null);setQuery('');setSelected(null);setBroken(false);setLoaded(false);setRatio(1)
+    setName(next);setHovered(null);setActiveBlock(null);setZoomPhase('overview');if(zoomTimer.current)clearTimeout(zoomTimer.current);setQuery('');setSelected(null);setBroken(false);setLoaded(false);setRatio(1)
   }
   useLayoutEffect(()=>{
     const el=viewport.current
@@ -56,11 +60,15 @@ export function MapAtlas(){
     return()=>observer.disconnect()
   },[map,loading,error])
   function openBlock(b){
-    setHovered(null);setActiveBlock(b.key);setQuery('');setSelected(null)
+    if(zoomTimer.current)clearTimeout(zoomTimer.current)
+    setHovered(null);setActiveBlock(b.key);setZoomPhase('opening');setQuery('');setSelected(null)
     if(smallScreen())viewport.current?.scrollIntoView({block:'nearest',behavior:'smooth'})
+    zoomTimer.current=setTimeout(()=>setZoomPhase('detail'),560)
   }
   function closeBlock(){
-    setActiveBlock(null);setQuery('');setSelected(null)
+    if(zoomTimer.current)clearTimeout(zoomTimer.current)
+    setZoomPhase('closing');setQuery('');setSelected(null)
+    zoomTimer.current=setTimeout(()=>{setActiveBlock(null);setZoomPhase('overview')},560)
   }
   function focusPosition(p){
     setSelected(p.id)
@@ -80,7 +88,7 @@ export function MapAtlas(){
             <button type="button" aria-pressed={language==='ru-RU'} onClick={()=>setLanguage('ru-RU')}>RU</button>
           </div>
         </header>
-        {block&&<div className="atlas-region-bar"><button type="button" className="atlas-back" onClick={closeBlock}><ArrowLeft size={17}/> Все блоки</button><span><ChevronRight size={14}/>{block.label}</span></div>}
+        {block&&zoomPhase!=='overview'&&<div className="atlas-region-bar"><button type="button" className="atlas-back" onClick={closeBlock}><ArrowLeft size={17}/> Все блоки</button><span><ChevronRight size={14}/>{block.label}</span></div>}
         {loading?<div className="atlas-empty" role="status"><MapIcon/><p>Загружаем схему и позиции…</p></div>:
           error?<div className="atlas-empty" role="alert"><p>{error}</p><button className="btn" onClick={()=>retry(r=>r+1)}><RefreshCw/> Повторить</button></div>:
           !map?<div className="atlas-empty"><MapIcon/><p>Схема этой карты пока недоступна в каталоге.</p></div>:
@@ -92,13 +100,13 @@ export function MapAtlas(){
               </div>
             </div>}
             {broken&&<div className="atlas-image-error"><MapIcon/><p>Схема не загрузилась.</p><button className="btn" onClick={()=>{setBroken(false);setLoaded(false)}}>Повторить</button></div>}
-            {loaded&&!broken&&frame&&!block&&<AtlasZones image={map.image} blocks={blocks} frame={frame} toneFor={toneFor} hovered={hovered} onHover={setHovered} onOpen={openBlock}/>}
-            {loaded&&!broken&&frame&&!block&&blocks.map(b=>{
+            {loaded&&!broken&&frame&&!zoomBlock&&<AtlasZones image={map.image} blocks={blocks} frame={frame} toneFor={toneFor} hovered={hovered} onHover={setHovered} onOpen={openBlock}/>}
+            {loaded&&!broken&&frame&&!zoomBlock&&blocks.map(b=>{
               const x=frame.left+b.anchor.x*frame.scale,y=frame.top+b.anchor.y*frame.scale/ratio
               return <button type="button" key={b.key} className={'atlas-zone-name'+(hovered===b.key?' atlas-zone-name-active':'')} style={{left:Math.max(46,Math.min(size.width-46,x)),top:Math.max(22,Math.min(size.height-22,y)),'--marker-tone':toneFor(b.key)}}
                 title={b.label+' · '+b.count+' позиций'} onPointerEnter={()=>setHovered(b.key)} onPointerLeave={()=>setHovered(null)} onFocus={()=>setHovered(b.key)} onBlur={()=>setHovered(null)} onClick={()=>openBlock(b)}>{b.label}</button>
             })}
-            {loaded&&!broken&&block&&labels.filter(l=>positions.some(p=>p.id===l.p.id)).map(l=>{
+            {loaded&&!broken&&block&&zoomPhase==='detail'&&labels.filter(l=>positions.some(p=>p.id===l.p.id)).map(l=>{
               const {p,x,y,w,h,ax,ay,font}=l
               const dx=x+w/2-ax,dy=y+h/2-ay
               return <React.Fragment key={p.id}>
@@ -110,16 +118,16 @@ export function MapAtlas(){
               </React.Fragment>
             })}
           </div>}
-        <div className="atlas-map-foot"><span>{block?'Все позиции выбранного блока в одном кадре.':'Нажми на цветную область, чтобы открыть её позиции.'}</span><span><a href="https://valorant-api.com/" target="_blank" rel="noreferrer">Схема: Valorant-API</a> · <a href="https://bo3.gg/valorant/articles/valorant-callouts-complete-guide" target="_blank" rel="noreferrer">EN</a> · <a href="https://esports.ru/valorant/wiki/vse-pozicii-na-karte-bind-v-valorant/" target="_blank" rel="noreferrer">RU</a></span></div>
+        <div className="atlas-map-foot"><span>{block&&zoomPhase==='detail'?'Все позиции выбранного блока в одном кадре.':'Нажми на заштрихованную цветную зону, чтобы приблизить её.'}</span><span><a href="https://valorant-api.com/" target="_blank" rel="noreferrer">Схема: Valorant-API</a> · <a href="https://bo3.gg/valorant/articles/valorant-callouts-complete-guide" target="_blank" rel="noreferrer">EN</a> · <a href="https://esports.ru/valorant/wiki/vse-pozicii-na-karte-bind-v-valorant/" target="_blank" rel="noreferrer">RU</a></span></div>
       </article>
       <article className="panel atlas-positions">
         <div className="atlas-positions-title">
           {block
             ? <button className="atlas-back" onClick={closeBlock}>← Все блоки</button>
             : <h2><MapPin size={18}/> Блоки карты</h2>}
-          <span>{block?positions.length+' позиций':blocks.length+' блоков'}</span>
+          <span>{block&&zoomPhase==='detail'?positions.length+' позиций':blocks.length+' блоков'}</span>
         </div>
-        {!block ? <>
+        {!block || zoomPhase!=='detail' ? <>
           <p className="atlas-block-hint">Выбери крупную область карты, чтобы открыть её позиции.</p>
           <div className="atlas-block-grid">
             {blocks.map(b=><button key={b.key} className="atlas-block-card" style={{'--marker-tone':toneFor(b.key)}} onPointerEnter={()=>setHovered(b.key)} onPointerLeave={()=>setHovered(null)} onFocus={()=>setHovered(b.key)} onBlur={()=>setHovered(null)} onClick={()=>openBlock(b)}>
