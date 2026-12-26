@@ -100,10 +100,10 @@ export function MapAtlas(){
             <div className="atlas-stage" ref={stage} style={{width:'calc(min(100%, 68dvh) * '+zoom+')',aspectRatio:ratio}}>
               {!broken?<img key={name+'-'+language} className="atlas-image" src={map.image} alt={'Мини-карта '+name} draggable={false}
                 onLoad={e=>{setRatio(e.currentTarget.naturalWidth/e.currentTarget.naturalHeight);setLoaded(true)}} onError={()=>setBroken(true)}/>:<div className="atlas-image-error"><MapIcon/><p>Схема не загрузилась.</p><button className="btn" onClick={()=>{setBroken(false);setLoaded(false)}}>Повторить</button></div>}
-              {loaded&&!broken&&positions.map(p=><button type="button" className={'atlas-marker'+(selected===p.id?' atlas-marker-selected':'')}
+              {loaded&&!broken&&activeBlock&&positions.map(p=><button type="button" className={'atlas-marker'+(selected===p.id?' atlas-marker-selected':'')}
                 key={p.id} style={{left:p.x*100+'%',top:p.y*100+'%','--marker-tone':toneFor(p.type)}} title={p.text}
                 aria-label={p.text} aria-pressed={selected===p.id} onClick={()=>setSelected(selected===p.id?null:p.id)}>
-                <span className="atlas-dot"/><span className="atlas-marker-text">{p.text}</span>
+                <span className="atlas-dot"/><span className="atlas-marker-text">{p.region}</span>
               </button>)}
             </div>
           </div>}
