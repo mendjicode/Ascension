@@ -49,6 +49,15 @@ export function MapAtlas(){
     const el=viewport.current
     if(el){el.scrollLeft=Math.max(0,(el.scrollWidth-el.clientWidth)/2);el.scrollTop=0}
   },[name,language,loaded])
+  useEffect(()=>{
+    if(!group||!loaded||!map)return
+    const points=map.positions.filter(p=>p.type===group)
+    if(!points.length)return
+    const x=points.reduce((sum,p)=>sum+p.x,0)/points.length
+    const y=points.reduce((sum,p)=>sum+p.y,0)/points.length
+    const el=viewport.current,canvas=stage.current
+    if(el&&canvas)el.scrollTo({left:Math.max(0,x*canvas.clientWidth-el.clientWidth/2),top:Math.max(0,y*canvas.clientHeight-el.clientHeight/2),behavior:'smooth'})
+  },[group,zoom,loaded,map])
   function focusPosition(p){
     setSelected(p.id)
     const el=viewport.current, canvas=stage.current
@@ -92,12 +101,12 @@ export function MapAtlas(){
               </button>)}
             </div>
           </div>}
-        <div className="atlas-map-foot"><span>Прокручивай схему для перемещения при увеличении.</span><a href="https://valorant-api.com/" target="_blank" rel="noreferrer">Данные: Valorant-API</a></div>
+        <div className="atlas-map-foot"><span>Нажми на зону A, B или Mid, чтобы приблизить её. Прокручивай для осмотра.</span><a href="https://valorant-api.com/" target="_blank" rel="noreferrer">Данные: Valorant-API</a></div>
       </article>
       <article className="panel atlas-positions">
         <div className="atlas-positions-title"><h2><MapPin size={18}/> Позиции</h2><span>{positions.length}/{map?.positions.length||0}</span></div>
         <label className="atlas-search"><Search size={17}/><input aria-label="Поиск позиции" placeholder="Поиск позиции" value={query} onChange={e=>{setQuery(e.target.value);setSelected(null)}}/>{query&&<button type="button" aria-label="Очистить" onClick={()=>setQuery('')}><X size={15}/></button>}</label>
-        <div className="atlas-groups"><button aria-pressed={!group} onClick={()=>{setGroup('');setSelected(null)}}>Все</button>{groups.map(([type,label])=><button key={type} aria-pressed={type===group} style={{'--marker-tone':toneFor(type)}} onClick={()=>{setGroup(type);setSelected(null)}}>{label}</button>)}</div>
+        <div className="atlas-groups"><button aria-pressed={!group} onClick={()=>{setGroup('');setSelected(null);setZoom(1)}}>Вся карта</button>{groups.map(([type,label])=><button key={type} aria-pressed={type===group} style={{'--marker-tone':toneFor(type)}} onClick={()=>{setGroup(type);setSelected(null);setZoom(2.25)}}>{label}</button>)}</div>
         <div className="atlas-position-list">
           {positions.map(p=><button key={p.id} className="atlas-position" style={{'--marker-tone':toneFor(p.type)}} aria-pressed={selected===p.id} onClick={()=>focusPosition(p)}><span className="atlas-list-dot"/>{p.text}</button>)}
           {!loading&&!positions.length&&<p className="atlas-no-positions">{map?.positions.length?'Ничего не найдено':'Нет доступных позиций'}</p>}
