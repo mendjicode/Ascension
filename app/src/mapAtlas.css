@@ -76,3 +76,10 @@
   .atlas-map-title {flex-basis:100%}
   .atlas-zoom {margin-left:auto}
 }
+
+/* Region drill-down: selecting a map block filters and centers its callouts. */
+.atlas-groups button {cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+.atlas-groups button:hover {transform:translateY(-1px);border-color:var(--marker-tone,#bba3ff)}
+.atlas-groups button[aria-pressed=true] {box-shadow:0 0 12px color-mix(in srgb,var(--marker-tone,#bba3ff) 24%,transparent)}
+.atlas-position {cursor:pointer}
+.atlas-position:focus-visible,.atlas-groups button:focus-visible {outline:2px solid #c5adff;outline-offset:2px}
