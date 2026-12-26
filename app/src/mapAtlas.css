@@ -190,3 +190,19 @@
     will-change:auto;
   }
 }
+
+/* Territory hatch overlay and staged reveal after camera zoom completes. */
+.atlas-zone-overlay {mix-blend-mode:screen;opacity:.94;cursor:pointer}
+.atlas-zone-name {pointer-events:none;opacity:.82}
+.atlas-callout-label,.atlas-callout-line,.atlas-callout-anchor {
+  opacity:0;
+  animation:atlas-callout-arrive 420ms cubic-bezier(.2,.8,.2,1) both;
+}
+.atlas-callout-label {animation-delay:70ms}
+@keyframes atlas-callout-arrive {
+  from {opacity:0;transform:translateY(7px) scale(.96);filter:blur(2px)}
+  to {opacity:1;transform:translateY(0) scale(1);filter:blur(0)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .atlas-callout-label,.atlas-callout-line,.atlas-callout-anchor {animation:none;opacity:1}
+}
