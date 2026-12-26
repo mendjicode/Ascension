@@ -25,6 +25,7 @@ export function MapAtlas(){
   const [ratio,setRatio]=useState(1)
   const [size,setSize]=useState({width:0,height:0})
   const viewport=useRef(null)
+  const mapImage=useRef(null)
   useEffect(()=>{
     let cancelled=false
     setLoading(true);setError('');setCatalog(null);setQuery('');setSelected(null);setBroken(false);setLoaded(false)
@@ -95,13 +96,13 @@ export function MapAtlas(){
           <div className={'atlas-viewport atlas-frame'+(block?' atlas-frame-detail':'')} ref={viewport} aria-label={'Схема '+name+' с позициями'}>
             {frame&&<div className="atlas-crop" style={{left:frame.left,top:frame.top,width:frame.cropW,height:frame.cropH}}>
               <div className="atlas-crop-image" style={{left:-frame.x0*frame.scale,top:-frame.y0*frame.scale/ratio,width:frame.scale,height:frame.scale/ratio}}>
-                {!broken?<img key={name+'-'+language} className="atlas-image" src={map.image} alt={'Мини-карта '+name} draggable={false}
+                {!broken?<img ref={mapImage} key={name+'-'+language} className="atlas-image" src={map.image} alt={'Мини-карта '+name} draggable={false}
                   onLoad={e=>{setRatio(e.currentTarget.naturalWidth/e.currentTarget.naturalHeight);setLoaded(true)}} onError={()=>setBroken(true)}/>:null}
               </div>
             </div>}
             {broken&&<div className="atlas-image-error"><MapIcon/><p>Схема не загрузилась.</p><button className="btn" onClick={()=>{setBroken(false);setLoaded(false)}}>Повторить</button></div>}
-            {loaded&&!broken&&frame&&!zoomBlock&&<AtlasZones image={map.image} blocks={blocks} frame={frame} toneFor={toneFor} hovered={hovered} onHover={setHovered} onOpen={openBlock}/>}
-            {loaded&&!broken&&frame&&!zoomBlock&&blocks.map(b=>{
+            {loaded&&!broken&&frame&&zoomPhase==='overview'&&<AtlasZones image={map.image} imageRef={mapImage} blocks={blocks} frame={frame} toneFor={toneFor} hovered={hovered} onHover={setHovered} onOpen={openBlock}/>}
+            {loaded&&!broken&&frame&&zoomPhase==='overview'&&blocks.map(b=>{
               const x=frame.left+b.anchor.x*frame.scale,y=frame.top+b.anchor.y*frame.scale/ratio
               return <button type="button" key={b.key} className={'atlas-zone-name'+(hovered===b.key?' atlas-zone-name-active':'')} style={{left:Math.max(46,Math.min(size.width-46,x)),top:Math.max(22,Math.min(size.height-22,y)),'--marker-tone':toneFor(b.key)}}
                 title={b.label+' · '+b.count+' позиций'} onPointerEnter={()=>setHovered(b.key)} onPointerLeave={()=>setHovered(null)} onFocus={()=>setHovered(b.key)} onBlur={()=>setHovered(null)} onClick={()=>openBlock(b)}>{b.label}</button>

@@ -51,6 +51,23 @@ export function buildZoneGrid(alpha,width,height,blocks){
   return ids
 }
 
+// A CORS-independent fallback: assign every coordinate to the nearest
+// callout. The renderer clips the resulting colors to the original image's
+// transparency using compositing, which does not require pixel read access.
+export function buildNearestZoneGrid(width,height,blocks){
+  const ids=new Int16Array(width*height).fill(-1)
+  const seeds=blocks.flatMap((b,id)=>b.points.filter(p=>Number.isFinite(p.x)&&Number.isFinite(p.y))
+    .map(p=>({x:p.x*(width-1),y:p.y*(height-1),id})))
+  for(let y=0;y<height;y++)for(let x=0;x<width;x++){
+    let best=Infinity
+    for(const p of seeds){
+      const d=(p.x-x)**2+(p.y-y)**2
+      if(d<best){best=d;ids[y*width+x]=p.id}
+    }
+  }
+  return ids
+}
+
 export function paintZoneGrid(ids,alpha,width,height,colors,active=-1){
   const out=new Uint8ClampedArray(width*height*4)
   for(let i=0;i<ids.length;i++){
@@ -60,10 +77,13 @@ export function paintZoneGrid(ids,alpha,width,height,colors,active=-1){
     const edge=(x>0&&ids[i-1]!==id)||(x<width-1&&ids[i+1]!==id)||
       (y>0&&ids[i-width]!==id)||(y<height-1&&ids[i+width]!==id)
     const hovered=active===id,dimmed=active>=0&&!hovered
-    out[o]=color[0];out[o+1]=color[1];out[o+2]=color[2]
-    const hatch=((x+y)%10)<2
-    const fill=edge?(hovered?248:dimmed?125:225):(hatch?(hovered?190:dimmed?92:155):(hovered?105:dimmed?34:66))
-    out[o+3]=Math.round(fill*alpha[i]/255)
+    const hatch=((x+y)%11)<3
+    const fill=edge?(hovered?255:dimmed?170:246):(hatch?(hovered?230:dimmed?130:200):(hovered?150:dimmed?65:108))
+    const bright=edge?.26:hatch?.12:0
+    out[o]=Math.round(color[0]+(255-color[0])*bright)
+    out[o+1]=Math.round(color[1]+(255-color[1])*bright)
+    out[o+2]=Math.round(color[2]+(255-color[2])*bright)
+    out[o+3]=Math.round(fill*(alpha?alpha[i]/255:1))
   }
   return out
 }

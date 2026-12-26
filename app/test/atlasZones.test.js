@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {buildZoneGrid,paintZoneGrid} from '../src/atlasZones.js'
+import {buildZoneGrid,buildNearestZoneGrid,paintZoneGrid} from '../src/atlasZones.js'
 
 test('color regions follow visible corridors and leave the void outside every block',()=>{
   const w=9,h=7
@@ -32,4 +32,21 @@ test('isolated visible platforms have an owner and seed positions snap to map',(
   const ids=buildZoneGrid(alpha,w,h,blocks)
   assert.equal(ids[11],0);assert.equal(ids[18],1);assert.equal(ids[29],1)
   assert.equal(ids[13],-1)
+})
+
+test('nearest territory fallback stays colored without reading image pixels',()=>{
+  const width=80,height=80,blocks=[
+    {points:[{x:.22,y:.22},{x:.22,y:.78}]},
+    {points:[{x:.78,y:.22},{x:.78,y:.78}]}
+  ]
+  const ids=buildNearestZoneGrid(width,height,blocks)
+  assert.equal(ids[30*width+10],0)
+  assert.equal(ids[30*width+70],1)
+  const pixels=paintZoneGrid(ids,null,width,height,[[255,70,90],[60,180,255]])
+  const alphas=new Set()
+  for(let x=5;x<35;x++)alphas.add(pixels[(32*width+x)*4+3])
+  assert.ok(alphas.size>=2,'the fallback contains alternating diagonal hatch and fill')
+  assert.ok(pixels[(30*width+10)*4+3]>0)
+  assert.ok(pixels[(30*width+70)*4+3]>0)
+  assert.ok(pixels[(30*width+39)*4+3]>200,'territory boundary is clearly visible')
 })
