@@ -150,3 +150,43 @@
 .atlas-block-name {font-size:13px}
 .atlas-block-open {margin:0}
 @media(max-width:767px){.atlas-block-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* Smooth camera-like zoom between the full minimap and a selected region. */
+.atlas-crop,
+.atlas-crop-image {
+  transition:
+    left 520ms cubic-bezier(.22,.75,.22,1),
+    top 520ms cubic-bezier(.22,.75,.22,1),
+    width 520ms cubic-bezier(.22,.75,.22,1),
+    height 520ms cubic-bezier(.22,.75,.22,1);
+  will-change: left,top,width,height;
+}
+.atlas-zone-overlay {
+  transition:
+    left 520ms cubic-bezier(.22,.75,.22,1),
+    top 520ms cubic-bezier(.22,.75,.22,1),
+    width 520ms cubic-bezier(.22,.75,.22,1),
+    height 520ms cubic-bezier(.22,.75,.22,1),
+    opacity 180ms ease;
+}
+.atlas-callout-label,
+.atlas-callout-line,
+.atlas-callout-anchor,
+.atlas-zone-name {
+  transition:
+    left 520ms cubic-bezier(.22,.75,.22,1),
+    top 520ms cubic-bezier(.22,.75,.22,1),
+    width 520ms cubic-bezier(.22,.75,.22,1),
+    height 520ms cubic-bezier(.22,.75,.22,1),
+    opacity 220ms ease,
+    filter 180ms ease;
+}
+.atlas-callout-label { transition-delay: 80ms; }
+@media(prefers-reduced-motion:reduce) {
+  .atlas-crop,.atlas-crop-image,.atlas-zone-overlay,
+  .atlas-callout-label,.atlas-callout-line,.atlas-callout-anchor,.atlas-zone-name {
+    transition:none !important;
+    will-change:auto;
+  }
+}
