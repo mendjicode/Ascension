@@ -1058,3 +1058,109 @@ main[data-still='true'] .ev-change {
     animation: none;
   }
 }
+
+/* Three-pose controllers. Keep the original art aspect ratio at every
+   viewport; the effects canvas shares exactly the same composition. */
+.ev[data-evolution='three'] {
+  --frame-pace: calc(8s - var(--power) * 3s);
+  --ornament: color-mix(in srgb,var(--secondary) 38%,var(--primary));
+}
+.ev[data-evolution='three'] :is(.ev-art,.ev-energy) {
+  height: auto;
+  aspect-ratio: 1190 / 670;
+  object-fit: contain;
+  top: 0;
+  mask-image: linear-gradient(90deg, transparent 0%, #000 24%);
+}
+.ev[data-evolution='three'] .ev-art {animation: ev-art-enter .65s cubic-bezier(.15,.65,.25,1) both}
+.ev[data-evolution='three'] .ev-scene:after {
+  background: linear-gradient(90deg,#03050b 4%,#03050bf0 18%,#03050b55 39%,transparent 57%),
+    radial-gradient(ellipse 32% 53% at 45% 88%,#040510 18%,transparent 86%),
+    linear-gradient(0deg,#02040d80,transparent 16%);
+}
+.ev[data-style='orbital'] .ev-info h2 {font-size:clamp(20px,3.55cqw,65px)}
+.ev[data-evolution='three'] .ev-role {letter-spacing:.025em;white-space:nowrap}
+.ev[data-style='cosmic'] {--metal:linear-gradient(112deg,#302546,var(--ice),#a579fa 30%,#44326c 49%,var(--trim) 65%,#513c90)}
+.ev[data-style='orbital'] {--metal:linear-gradient(110deg,#3b2115,#f7cc9d,#e67b31 24%,#583320 48%,#ffb968 66%,#42261e)}
+.ev[data-style='rebirth'] {--metal:linear-gradient(110deg,#382148,#fae5ff,#c77cff 28%,#4c2b63 49%,var(--trim) 67%,#9f48bb)}
+.ev[data-style='tide'] {--metal:linear-gradient(110deg,#173b43,#d8ffff,#32bdbc 30%,#18464a 48%,var(--trim) 68%,#165d64)}
+.ev[data-evolution='three']:not([data-stage='0']) .ev-hero:after {
+  content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+  background:radial-gradient(ellipse at 92% 18%,var(--mist),transparent 40%);
+  opacity:calc(.12 + var(--power)*.27);
+}
+.ev[data-evolution='three'] .ev-tabs button,.ev[data-evolution='three'] .ev-back {
+  transition:color .22s,background .22s,filter .22s,transform .18s;
+}
+.ev[data-evolution='three'] .ev-tabs button:active,.ev[data-evolution='three'] .ev-map:active {
+  transform:scale(.97);
+  filter:brightness(1.35);
+}
+.ev[data-evolution='three']:not([data-stage='0']) .ev-tabs button:is(:hover,:focus-visible) {
+  box-shadow:inset 0 -2px 0 var(--lit),inset 0 -8px 26px var(--mist);
+}
+.ev[data-evolution='three']:not([data-stage='0']) .ev-gems .ev-on {
+  animation:ev-controller-gem var(--frame-pace) ease-in-out infinite;
+}
+.ev[data-evolution='three'] .ev-gems i:nth-child(2n) {animation-delay:-.8s}
+.ev[data-evolution='three'] .ev-gems i:nth-child(3n) {animation-delay:-1.6s}
+.ev[data-evolution='three'] .ev-agent-accent {opacity:calc(.28 + var(--power)*.64)}
+.ev[data-evolution='three']:is([data-stage='3'],[data-stage='4'],[data-stage='5'],[data-stage='6'],[data-stage='7'],[data-stage='8']) .ev-agent-accent {
+  filter:drop-shadow(0 0 2px var(--lit));
+}
+.ev[data-evolution='three']:is([data-stage='4'],[data-stage='5'],[data-stage='6'],[data-stage='7'],[data-stage='8']) .ev-crest b {
+  animation:ev-controller-crest var(--frame-pace) ease-in-out infinite;
+}
+.ev[data-evolution='three']:is([data-stage='5'],[data-stage='6'],[data-stage='7'],[data-stage='8']) .ev-stats>div:before {
+  background:linear-gradient(140deg,#080b14 15%,color-mix(in srgb,var(--primary) 12%,#080b14),#080b14 75%);
+}
+.ev[data-evolution='three']:is([data-stage='5'],[data-stage='6'],[data-stage='7'],[data-stage='8']) .ev-map:not([data-score='0']) .ev-seal {
+  box-shadow:0 0 9px var(--lit),inset 0 0 4px var(--trim);
+}
+.ev-frame-travel {
+  position:absolute;inset:1px;
+  clip-path:var(--edge);
+  padding:2px;
+  mask:linear-gradient(black 0 0) content-box,linear-gradient(black 0 0);
+  mask-composite:exclude;
+  background:linear-gradient(110deg,transparent 0% 40%,var(--trim) 48%,white 50%,var(--lit) 52%,transparent 60% 100%);
+  background-size:235% 100%;
+  animation:ev-edge-pass var(--frame-pace) linear infinite;
+  opacity:calc(.25 + var(--power)*.47);
+}
+.ev[data-evolution='three']:is([data-stage='7'],[data-stage='8']) .ev-corner {
+  filter:drop-shadow(0 0 3px var(--lit));
+}
+.ev[data-evolution='three']:is([data-stage='7'],[data-stage='8']) .ev-badge-detail {
+  animation:ev-controller-crest 4s ease-in-out infinite;
+}
+.ev[data-evolution='three']:is([data-stage='7'],[data-stage='8']) .ev-tabs button[aria-pressed='true']:after {
+  background:linear-gradient(90deg,var(--lit),white,var(--trim),var(--lit));
+  background-size:200% 100%;
+  animation:ev-edge-pass 5s linear infinite;
+}
+.ev[data-evolution='three'][data-stage='8'] .ev-frame-travel {
+  padding:3px;opacity:.9;animation-duration:3.8s;
+}
+.ev[data-evolution='three'][data-stage='8'] .ev-agent-accent {
+  animation:ev-controller-crest 3.8s ease-in-out infinite;
+}
+.ev[data-evolution='three'][data-stage='8'] .ev-badge {
+  filter:drop-shadow(0 0 9px var(--lit)) drop-shadow(0 0 3px var(--trim));
+}
+.ev[data-evolution='three'][data-stage='8'] .ev-map[data-score='8'] {
+  background:linear-gradient(115deg,var(--lit),var(--trim),#fff,var(--lit));
+  background-size:240% 100%;animation:ev-edge-pass 6s linear infinite;
+}
+@keyframes ev-art-enter {from{opacity:0;transform:translateX(1.2%)}to{opacity:1;transform:translateX(0)}}
+@keyframes ev-controller-gem {0%,100%{filter:brightness(.93)}50%{filter:brightness(1.25) drop-shadow(0 0 3px var(--trim))}}
+@keyframes ev-controller-crest {0%,100%{opacity:.64}50%{opacity:1;filter:drop-shadow(0 0 4px var(--trim))}}
+@keyframes ev-edge-pass {from{background-position:110% 0}to{background-position:-110% 0}}
+@container (max-width:760px) {
+  .ev[data-evolution='three'] .ev-scene {left:-43%;width:143%}
+  .ev[data-evolution='three'] .ev-window {height:59cqw}
+  .ev[data-evolution='three'] .ev-scene:after {background:linear-gradient(90deg,#03050b 6%,#03050b55 22%,transparent 44%),linear-gradient(0deg,#03050b 0%,transparent 29%)}
+  .ev[data-style='orbital'] .ev-info h2 {font-size:7.3cqw}
+  .ev[data-evolution='three'] .ev-role {white-space:normal}
+}
+main[data-still='true'] .ev[data-evolution='three'] *::before,main[data-still='true'] .ev[data-evolution='three'] *::after {animation:none!important;transition:none!important}

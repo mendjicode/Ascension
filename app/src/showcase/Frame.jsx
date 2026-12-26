@@ -1,7 +1,7 @@
 import React, { useId } from 'react'
-import { Eye, Zap, Triangle, Diamond, Eclipse, Scan, Shield, Crosshair } from 'lucide-react'
+import { Eye, Zap, Triangle, Diamond, Eclipse, Scan, Shield, Crosshair, Sparkles, Target, Feather, Waves } from 'lucide-react'
 
-const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond }
+const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond, cosmic: Sparkles, orbital: Target, rebirth: Feather, tide: Waves }
 export const roles = { controller: Eclipse, initiator: Scan, sentinel: Shield, duelist: Crosshair }
 export function Insignia({ style }) {
   const Mark = marks[style] || Diamond
@@ -12,9 +12,19 @@ const blades = {
   machine: 'M2 91V32L34 2H102L86 13H40L12 42V74Z',
   speed: 'M1 87 4 35 31 2 111 1 60 8 69 11 33 14 11 47 16 42Z',
   intel: 'M2 89V35L35 2H98L81 8H38L9 38V71Z',
+  cosmic: 'M3 94L7 43 23 25 32 10 54 2 105 3 70 11 42 17 26 37 15 50 10 78Z',
+  orbital: 'M3 102V36L37 2H126L116 11H43L13 43V85Z M17 54V43L43 17H83L74 23H47L23 47Z',
+  rebirth: 'M3 92Q3 35 32 14Q57 -1 105 2Q49 12 27 35Q14 53 9 80Z M22 38Q60 5 88 16Q65 33 33 30Z',
+  tide: 'M2 101Q2 43 27 19Q49 -4 104 3Q64 9 46 21Q19 40 14 69L8 92Z M15 50Q47 15 90 15Q52 25 37 38Z',
   standard: 'M2 85V33L33 2H94L76 9H35L9 36V68Z',
 }
 
+const accents = {
+  cosmic: 'M49 13L54 24 65 29 54 34 49 45 44 34 33 29 44 24Z M93 11L98 20 107 25 98 30 93 39 88 30 79 25 88 20Z',
+  orbital: 'M19 54L39 34H58L36 56H26L19 64Z M68 18H79L69 28H58Z M85 18H96L86 28H75Z',
+  rebirth: 'M40 23Q12 -3 25 26Q28 39 40 31Q26 57 43 43Q47 38 40 29Q57 54 68 39Q68 30 46 28Q76 8 56 10Q47 11 40 23Z',
+  tide: 'M19 57Q31 26 60 22Q47 38 66 40Q85 38 96 24Q89 56 60 54Q40 51 35 43Q25 50 19 57Z',
+}
 export function Frame({ stage, style, bottom = false }) {
   const prefix = useId().replace(/[^a-zA-Z0-9]/g, '')
   return (
@@ -51,6 +61,9 @@ export function Frame({ stage, style, bottom = false }) {
                 strokeWidth=".8"
               />
             )}
+            {stage >= 3 && accents[style] && (
+              <path className="ev-agent-accent" d={accents[style]} fill="var(--trim)" stroke="var(--ice)" strokeWidth=".65" />
+            )}
             {stage >= 4 && <path d="M5 57V34L35 5H72L52 7 27 19 10 38Z" fill="#121c3b" stroke="var(--ice)" />}
             {stage >= 5 && (
               <path
@@ -80,6 +93,7 @@ export function Frame({ stage, style, bottom = false }) {
           </svg>
         )
       })}
+      {stage >= 6 && accents[style] && <i className="ev-frame-travel" />}
       {stage >= 4 && (
         <div className={'ev-crest ' + (bottom ? 'ev-foot' : '')}>
           <svg viewBox="0 0 260 65" fill="none">
@@ -141,6 +155,12 @@ export function Badge({ stage, style }) {
             stroke="var(--ice)"
           />
         )}
+        {stage >= 4 && accents[style] && <g className="ev-badge-detail" stroke="var(--trim)" fill="none">
+          {style === 'cosmic' && <ellipse cx="90" cy="96" rx="85" ry="66" transform="rotate(-35 90 96)" strokeDasharray="22 10 2 8" />}
+          {style === 'orbital' && <path d="M56 19H124 M17 59V78M163 59V78 M17 119V133 M163 119V133 M56 173H124" strokeWidth="2" />}
+          {style === 'rebirth' && <path d="M25 67Q0 24 52 34Q31 40 25 67 M155 67Q180 24 128 34Q149 40 155 67 M37 147Q54 172 72 163 M143 147Q126 172 108 163" />}
+          {style === 'tide' && <path d="M12 93Q29 68 39 91T69 91 M111 101Q127 76 139 99T168 99" />}
+        </g>}
         {stage >= 7 && <circle cx="90" cy="96" r="74" stroke="var(--trim)" strokeDasharray="1 5" />}
         {stage === 8 && (
           <path

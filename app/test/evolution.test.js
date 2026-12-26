@@ -47,18 +47,61 @@ function local(path) {
   assert.ok(bytes.length > 250)
   if (path.endsWith('.webp')) assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
 }
-test('Four custom sets and the other 26 profiles resolve local artwork at all stages', () => {
+test('Eight custom sets and the other 22 profiles resolve local artwork at all stages', () => {
   assert.equal(AGENTS.length, 30)
-  assert.deepEqual(Object.keys(SIGNATURES).sort(), ['Cypher', 'KAY/O', 'Neon', 'Omen'])
+  assert.deepEqual(Object.keys(SIGNATURES).sort(), ['Astra', 'Brimstone', 'Clove', 'Cypher', 'Harbor', 'KAY/O', 'Neon', 'Omen'])
   for (const { name, role } of AGENTS) {
     const p = profileOf(name)
     assert.equal(p.role.id, role)
     assert.ok(p.title && p.bio && p.primary && p.secondary)
     const poses = new Set(STAGES.map((_, n) => poseOf(p, n)))
-    assert.equal(poses.size, SIGNATURES[name] ? 2 : 1)
+    assert.equal(poses.size, p.evolution === 'three' ? 3 : SIGNATURES[name] ? 2 : 1)
     for (const src of poses) local(src)
   }
 })
 test('Every map in both pools has a standalone miniature', () => {
   MAPS.forEach((map) => local('/showcase/maps/' + map.toLowerCase() + '.webp'))
+})
+
+test('New controllers have 0–3, 4–6 and 7–8 poses with individual styles', () => {
+  const styles = {Astra:'cosmic',Brimstone:'orbital',Clove:'rebirth',Harbor:'tide'}
+  for (const [agent, style] of Object.entries(styles)) {
+    const p = profileOf(agent)
+    assert.equal(p.style, style)
+    for (let n=0;n<=8;n++) {
+      const expected = n < 4 ? 0 : n < 7 ? 4 : 7
+      assert.equal(poseOf(p,n),'./showcase/'+agent.toLowerCase()+expected+'.webp')
+    }
+  }
+})
+
+test('All new controller effects render every stage and quality without invalid geometry', async () => {
+  const {drawControllerEnergy} = await import('../src/showcase/controllerEnergy.js')
+  const methods = ['clearRect','save','restore','fillRect','beginPath','moveTo','lineTo','bezierCurveTo','quadraticCurveTo','ellipse','stroke','fill','closePath','translate','rotate','scale']
+  for (const agent of ['Astra','Brimstone','Clove','Harbor']) {
+    const profile=profileOf(agent)
+    for (let quality=0;quality<4;quality++) {
+      const counts=[]
+      for(let stage=0;stage<=8;stage++) {
+        let calls=0,depth=0
+        const ctx=Object.fromEntries(methods.map(name=>[name,(...args)=>{
+          assert.ok(args.filter(v=>typeof v==='number').every(Number.isFinite))
+          if(name==='save') depth++
+          if(name==='restore') depth--
+          assert.ok(depth>=0)
+          calls++
+        }]))
+        ctx.createRadialGradient=(...args)=>{
+          assert.ok(args.every(Number.isFinite));assert.ok(args[5]>0)
+          calls++;return {addColorStop(){}}
+        }
+        drawControllerEnergy(ctx,profile,stage,19.5,quality)
+        assert.equal(depth,0)
+        counts.push(calls)
+      }
+      assert.equal(counts[0],1)
+      assert.ok(counts[1]>1)
+      assert.ok(counts[8]>counts[1])
+    }
+  }
 })

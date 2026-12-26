@@ -1,15 +1,17 @@
 import React, { useEffect, useRef, useState, useMemo } from 'react'
 import { ArrowLeft, Grid2X2, ChartNoAxesColumn, History, Star, StickyNote } from 'lucide-react'
 import { ACTIVE, KEY, LEVELS, MAX_LEVEL, getScore } from '../data.js'
-import { profileOf, poseOf, stageOf, STAGES, LIGHT } from './profiles.js'
+import { profileOf, poseOf, stageOf, STAGES, LIGHT, CONTROLLER_LIGHT } from './profiles.js'
 import { Badge, Frame, Insignia, roles } from './Frame.jsx'
 import { drawEnergy } from './energy.js'
+import { drawControllerEnergy } from './controllerEnergy.js'
 import { mapSplash } from '../mapArt.js'
 
 function Artwork({ profile, stage, prefs, blocked }) {
   const img = useRef(null),
     surface = useRef(null)
-  const [saturation, brightness] = profile.art ? LIGHT[stage] : [0.5 + 0.09 * stage, 0.78 + 0.04 * stage]
+  const three = profile.evolution === 'three'
+  const [saturation, brightness] = three ? CONTROLLER_LIGHT[stage] : profile.art ? LIGHT[stage] : [0.5 + 0.09 * stage, 0.78 + 0.04 * stage]
   const src = poseOf(profile, stage)
   useEffect(() => {
     const canvas = surface.current,
@@ -18,12 +20,14 @@ function Artwork({ profile, stage, prefs, blocked }) {
     const c = canvas.getContext('2d')
     if (!c) return
     const { quality, quiet } = prefs
+    const designHeight = three ? 670 : 608
     const media = matchMedia('(prefers-reduced-motion: reduce)')
     let visible = false,
       raf = 0,
       last = 0
     function draw(ms) {
-      drawEnergy(c, profile, stage, ms * 0.001, art, quality)
+      if (three) drawControllerEnergy(c, profile, stage, ms * 0.001, quality)
+      else drawEnergy(c, profile, stage, ms * 0.001, art, quality)
     }
     function tick(ms) {
       if (ms - last >= 1000 / [24, 30, 45, 60][quality] - 1) {
@@ -36,11 +40,12 @@ function Artwork({ profile, stage, prefs, blocked }) {
       cancelAnimationFrame(raf)
       if (!visible || document.hidden || blocked) return
       const w = Math.max(1, Math.min([480, 720, 1050, 1500][quality], Math.ceil(canvas.clientWidth * Math.min(devicePixelRatio, 2))))
-      if (w !== canvas.width) {
+      const h = Math.round(w * designHeight / 1190)
+      if (w !== canvas.width || h !== canvas.height) {
         canvas.width = w
-        canvas.height = Math.round((w * 608) / 1190)
-        c.setTransform(w / 1190, 0, 0, canvas.height / 608, (-448 * w) / 1190, (-20 * canvas.height) / 608)
+        canvas.height = h
       }
+      c.setTransform(w / 1190, 0, 0, h / designHeight, three ? 0 : (-448 * w) / 1190, three ? 0 : (-20 * h) / 608)
       draw(quiet || media.matches ? 900 : performance.now())
       if (!quiet && !media.matches && stage >= 1) raf = requestAnimationFrame(tick)
     }
@@ -62,7 +67,7 @@ function Artwork({ profile, stage, prefs, blocked }) {
       media.removeEventListener('change', refresh)
       document.removeEventListener('visibilitychange', refresh)
     }
-  }, [stage, profile, prefs, blocked])
+  }, [stage, profile, prefs, blocked, three])
   return (
     <div className="ev-window" aria-hidden>
       <div className="ev-scene">
@@ -172,13 +177,14 @@ export function AgentShowcase(props) {
       className="ev"
       data-stage={stage}
       data-style={profile.style}
+      data-evolution={profile.evolution || 'classic'}
       data-change={transition}
       data-tier={
         stage === 8
           ? 'absolute'
-          : stage >= 5
+          : stage >= (profile.evolution === 'three' ? 7 : 5)
             ? 'transcendence'
-            : stage >= 3
+            : stage >= (profile.evolution === 'three' ? 4 : 3)
               ? 'ascension'
               : stage
                 ? 'awakening'
@@ -193,7 +199,7 @@ export function AgentShowcase(props) {
           Агенты / {agent}
           {main && <Star aria-label="Мой пул" fill="currentColor" />}
         </a>
-        <Badge stage={stage} />
+        <Badge stage={stage} style={profile.style} />
         <div className="ev-info">
           <h2>{agent}</h2>
           <div className="ev-role" title={profile.role.singular}>

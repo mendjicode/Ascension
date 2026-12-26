@@ -32,7 +32,40 @@ export const LIGHT = [
 function artwork(id) {
   return { 0: './showcase/' + id + '0.webp', 5: './showcase/' + id + '8.webp' }
 }
+// Three real poses: beginner, awakened and ultimate. Color grading is
+// continuous within each pose; no artificial dimming at the transition.
+export const CONTROLLER_LIGHT = [
+  [.78,.90], [.84,.94], [.90,.98], [.98,1.02],
+  [.93,.98], [1,1.02], [1.05,1.05], [1.02,1.02], [1.08,1.06],
+]
+function threePoses(id) {
+  return Object.fromEntries([0,4,7].map(stage=>[stage,'./showcase/'+id+stage+'.webp']))
+}
 export const SIGNATURES = {
+  Astra: {
+    art: threePoses('astra'), evolution: 'three',
+    style: 'cosmic', title: 'ASTRAL',
+    primary: '#a779ff', secondary: '#ffcf83',
+    bio: 'Астра управляет пространством через звёзды. Космическая сила позволяет ей разделять поле боя и диктовать темп раунда.',
+  },
+  Brimstone: {
+    art: threePoses('brimstone'), evolution: 'three',
+    style: 'orbital', title: 'COMMAND',
+    primary: '#ff9340', secondary: '#ffdb91',
+    bio: 'Опытный командир координирует атаки с помощью тактических смоков, стимуляции и орбитальной огневой поддержки.',
+  },
+  Clove: {
+    art: threePoses('clove'), evolution: 'three',
+    style: 'rebirth', title: 'REBIRTH',
+    primary: '#d982ff', secondary: '#ff94d8',
+    bio: 'Клов меняет ход раунда даже после гибели. Призрачные смоки и энергия возрождения делают этого агента непредсказуемым.',
+  },
+  Harbor: {
+    art: threePoses('harbor'), evolution: 'three',
+    style: 'tide', title: 'TIDEBREAKER',
+    primary: '#36d9d4', secondary: '#e5c777',
+    bio: 'Харбор управляет водной стихией, защищает союзников волнами и перекрывает противникам обзор, открывая новые пути.',
+  },
   Omen: {
     art: artwork('omen'),
     style: 'shadow',
