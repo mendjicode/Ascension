@@ -83,3 +83,15 @@
 .atlas-groups button[aria-pressed=true] {box-shadow:0 0 12px color-mix(in srgb,var(--marker-tone,#bba3ff) 24%,transparent)}
 .atlas-position {cursor:pointer}
 .atlas-position:focus-visible,.atlas-groups button:focus-visible {outline:2px solid #c5adff;outline-offset:2px}
+
+.atlas-back {color:#cbbaff;font-size:13px;font-weight:700;padding:5px 0}
+.atlas-back:hover {color:#fff}
+.atlas-block-hint {font-size:12px;line-height:1.5;color:#9da9c0}
+.atlas-block-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.atlas-block-card {display:grid;gap:6px;min-height:104px;text-align:left;padding:12px;border:1px solid color-mix(in srgb,var(--marker-tone) 35%,#34394e);border-radius:8px;background:linear-gradient(145deg,color-mix(in srgb,var(--marker-tone) 12%,#1b2030),#141a27);transition:transform .18s,border-color .18s,background .18s}
+.atlas-block-card:hover {transform:translateY(-2px);border-color:var(--marker-tone);background:linear-gradient(145deg,color-mix(in srgb,var(--marker-tone) 22%,#202638),#171d2b)}
+.atlas-block-name {font-size:15px;font-weight:800;color:#f1edff}
+.atlas-block-count {font-size:11px;color:#aab5cb}
+.atlas-block-open {margin-top:auto;font-size:10px;color:var(--marker-tone)}
+.atlas-active-block {padding:10px 12px;border-left:3px solid var(--marker-tone);background:color-mix(in srgb,var(--marker-tone) 10%,#151a27);font-weight:800;color:#f1edff}
+@media(max-width:767px){.atlas-block-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.atlas-block-card{min-height:92px;padding:10px}}
