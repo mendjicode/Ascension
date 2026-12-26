@@ -135,3 +135,18 @@
 .atlas-callout-label:hover,.atlas-callout-label:focus-visible,.atlas-callout-label.atlas-marker-selected {z-index:6;border-color:var(--marker-tone);background:#252036;box-shadow:0 0 12px var(--marker-tone)}
 @media(max-width:767px){.atlas-frame{height:min(65dvh,100cqw)}.atlas-frame-detail{height:min(67dvh,max(385px,110cqw))}}
 @media(prefers-reduced-motion:reduce){.atlas-callout-label{animation:none}}
+
+/* Clickable color-coded map surface, with plain text instead of square markers. */
+.atlas-zone-overlay {position:absolute;z-index:2;display:block;touch-action:pan-y;image-rendering:auto;animation:atlas-label-reveal .2s ease-out both}
+.atlas-zone-name {position:absolute;z-index:3;transform:translate(-50%,-50%);padding:9px 5px;min-height:32px;white-space:nowrap;line-height:1;font-family:Barlow,system-ui,sans-serif;font-size:clamp(12px,2.7cqw,20px);font-weight:800;letter-spacing:.035em;text-align:center;background:none;border:0;border-radius:4px;color:#fff;text-shadow:0 1px 2px #080c18,0 0 3px #080c18,0 0 6px #080c18,0 0 9px #080c18;cursor:pointer;touch-action:manipulation;transition:color .15s,filter .15s;animation:atlas-label-reveal .2s ease-out both}
+.atlas-zone-name-active,.atlas-zone-name:hover,.atlas-zone-name:focus-visible {color:#fff;filter:drop-shadow(0 0 5px var(--marker-tone));z-index:6}
+.atlas-zone-name:focus-visible {outline:2px solid var(--marker-tone);outline-offset:1px}
+@media(max-width:767px){.atlas-zone-name{font-size:clamp(11px,3.8cqw,16px);min-height:36px;padding:8px 4px}}
+@media(prefers-reduced-motion:reduce){.atlas-zone-overlay,.atlas-zone-name{animation:none;transition:none}}
+.atlas-block-grid {grid-template-columns:minmax(0,1fr);gap:5px}
+.atlas-block-card {display:grid;grid-template-columns:8px minmax(0,1fr) auto 14px;align-items:center;gap:8px;min-height:44px;padding:8px 10px;border:1px solid #ffffff0d;border-radius:5px;background:#1a2130;transform:none}
+.atlas-block-card:hover,.atlas-block-card:focus-visible {border-color:var(--marker-tone);transform:none}
+.atlas-block-swatch {width:6px;height:24px;border-radius:2px;background:var(--marker-tone);box-shadow:0 0 8px color-mix(in srgb,var(--marker-tone) 40%,transparent)}
+.atlas-block-name {font-size:13px}
+.atlas-block-open {margin:0}
+@media(max-width:767px){.atlas-block-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}

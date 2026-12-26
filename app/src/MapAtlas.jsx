@@ -1,9 +1,10 @@
 import React,{useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
 import {Map as MapIcon, MapPin, Search, RefreshCw, X, ArrowLeft, ChevronRight} from 'lucide-react'
+import {AtlasZones} from './AtlasZones.jsx'
 import {ACTIVE,ARCHIVE} from './data.js'
 import {loadAtlas,buildMapBlocks,fitBlockFrame,layoutBlockLabels} from './mapAtlas.js'
 
-const toneFor = type => ({A:'#ff9b9d',B:'#79d6ff',C:'#dfb4ff',Mid:'#ffd890',AttackerSide:'#ffc18a',DefenderSide:'#9de5bf'}[type]||'#c4cce1')
+const toneFor = type => ({A:'#ff667e',B:'#52bfff',C:'#bf88ff',Mid:'#f5cf54',AttackerSide:'#ff9a4f',DefenderSide:'#61dfa7'}[type]||'#c4cce1')
 const smallScreen=()=>window.matchMedia('(max-width:767px)').matches
 
 export function MapAtlas(){
@@ -15,6 +16,7 @@ export function MapAtlas(){
   const [revision,retry]=useState(0)
   const [query,setQuery]=useState('')
   const [activeBlock,setActiveBlock]=useState(null)
+  const [hovered,setHovered]=useState(null)
   const [selected,setSelected]=useState(null)
   const [broken,setBroken]=useState(false)
   const [loaded,setLoaded]=useState(false)
@@ -42,7 +44,7 @@ export function MapAtlas(){
   const labels=useMemo(()=>layoutBlockLabels(block?.points||[],frame,size.width,size.height),[block,frame,size.width,size.height])
   const selectMap=next=>{
     if(next===name)return
-    setName(next);setActiveBlock(null);setQuery('');setSelected(null);setBroken(false);setLoaded(false);setRatio(1)
+    setName(next);setHovered(null);setActiveBlock(null);setQuery('');setSelected(null);setBroken(false);setLoaded(false);setRatio(1)
   }
   useLayoutEffect(()=>{
     const el=viewport.current
@@ -54,7 +56,7 @@ export function MapAtlas(){
     return()=>observer.disconnect()
   },[map,loading,error])
   function openBlock(b){
-    setActiveBlock(b.key);setQuery('');setSelected(null)
+    setHovered(null);setActiveBlock(b.key);setQuery('');setSelected(null)
     if(smallScreen())viewport.current?.scrollIntoView({block:'nearest',behavior:'smooth'})
   }
   function closeBlock(){
@@ -90,10 +92,11 @@ export function MapAtlas(){
               </div>
             </div>}
             {broken&&<div className="atlas-image-error"><MapIcon/><p>Схема не загрузилась.</p><button className="btn" onClick={()=>{setBroken(false);setLoaded(false)}}>Повторить</button></div>}
+            {loaded&&!broken&&frame&&!block&&<AtlasZones image={map.image} blocks={blocks} frame={frame} toneFor={toneFor} hovered={hovered} onHover={setHovered} onOpen={openBlock}/>}
             {loaded&&!broken&&frame&&!block&&blocks.map(b=>{
               const x=frame.left+b.anchor.x*frame.scale,y=frame.top+b.anchor.y*frame.scale/ratio
-              return <button type="button" key={b.key} className="atlas-map-block" style={{left:Math.max(46,Math.min(size.width-46,x)),top:Math.max(22,Math.min(size.height-22,y)),'--marker-tone':toneFor(b.key)}}
-                title={b.label+' · '+b.count+' позиций'} onClick={()=>openBlock(b)}><span>{b.label}</span><ChevronRight size={13}/></button>
+              return <button type="button" key={b.key} className={'atlas-zone-name'+(hovered===b.key?' atlas-zone-name-active':'')} style={{left:Math.max(46,Math.min(size.width-46,x)),top:Math.max(22,Math.min(size.height-22,y)),'--marker-tone':toneFor(b.key)}}
+                title={b.label+' · '+b.count+' позиций'} onPointerEnter={()=>setHovered(b.key)} onPointerLeave={()=>setHovered(null)} onFocus={()=>setHovered(b.key)} onBlur={()=>setHovered(null)} onClick={()=>openBlock(b)}>{b.label}</button>
             })}
             {loaded&&!broken&&block&&labels.filter(l=>positions.some(p=>p.id===l.p.id)).map(l=>{
               const {p,x,y,w,h,ax,ay,font}=l
@@ -107,7 +110,7 @@ export function MapAtlas(){
               </React.Fragment>
             })}
           </div>}
-        <div className="atlas-map-foot"><span>{block?'Все позиции выбранного блока в одном кадре.':'Нажми на блок прямо на карте, чтобы открыть его позиции.'}</span><span><a href="https://valorant-api.com/" target="_blank" rel="noreferrer">Схема: Valorant-API</a> · <a href="https://bo3.gg/valorant/articles/valorant-callouts-complete-guide" target="_blank" rel="noreferrer">EN</a> · <a href="https://esports.ru/valorant/wiki/vse-pozicii-na-karte-bind-v-valorant/" target="_blank" rel="noreferrer">RU</a></span></div>
+        <div className="atlas-map-foot"><span>{block?'Все позиции выбранного блока в одном кадре.':'Нажми на цветную область, чтобы открыть её позиции.'}</span><span><a href="https://valorant-api.com/" target="_blank" rel="noreferrer">Схема: Valorant-API</a> · <a href="https://bo3.gg/valorant/articles/valorant-callouts-complete-guide" target="_blank" rel="noreferrer">EN</a> · <a href="https://esports.ru/valorant/wiki/vse-pozicii-na-karte-bind-v-valorant/" target="_blank" rel="noreferrer">RU</a></span></div>
       </article>
       <article className="panel atlas-positions">
         <div className="atlas-positions-title">
@@ -119,8 +122,8 @@ export function MapAtlas(){
         {!block ? <>
           <p className="atlas-block-hint">Выбери крупную область карты, чтобы открыть её позиции.</p>
           <div className="atlas-block-grid">
-            {blocks.map(b=><button key={b.key} className="atlas-block-card" style={{'--marker-tone':toneFor(b.key)}} onClick={()=>openBlock(b)}>
-              <span className="atlas-block-name">{b.label}</span><span className="atlas-block-count">{b.count} позиций</span><span className="atlas-block-open">Открыть область ↗</span>
+            {blocks.map(b=><button key={b.key} className="atlas-block-card" style={{'--marker-tone':toneFor(b.key)}} onPointerEnter={()=>setHovered(b.key)} onPointerLeave={()=>setHovered(null)} onFocus={()=>setHovered(b.key)} onBlur={()=>setHovered(null)} onClick={()=>openBlock(b)}>
+              <span className="atlas-block-swatch" aria-hidden="true"/><span className="atlas-block-name">{b.label}</span><span className="atlas-block-count">{b.count}</span><ChevronRight size={14} className="atlas-block-open"/>
             </button>)}
           </div>
         </> : <>
