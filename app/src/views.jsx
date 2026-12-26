@@ -50,6 +50,7 @@ export const NAV = [
   ['matrix', 'Матрица', Grid2X2],
   ['gallery', 'Галерея эффектов', Sparkles],
   ['agents', 'Агенты', Users],
+  ['maps', 'Карты', Map],
   ['stats', 'Статистика', ChartNoAxesColumn],
   ['achievements', 'Достижения', Trophy],
   ['workshop', 'Мастерская', BookOpen],

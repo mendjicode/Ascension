@@ -15,6 +15,7 @@ const MAP_IDS = {
   Summit: '756da597-416b-c0f2-f47b-afbdf28670bc',
   Sunset: '92584fbe-486a-b1b2-9faa-39b0f486b498',
 }
+export function mapId(name) { return MAP_IDS[name] || '' }
 export function mapSplash(name) {
   const id = MAP_IDS[name]
   return id ? `https://media.valorant-api.com/maps/${id}/splash.png` : ''

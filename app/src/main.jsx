@@ -1,6 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { Download, Settings2, X, Menu, Check, AlertTriangle, Grid2X2, Users, Trophy, BookOpen } from 'lucide-react'
+import { Download, Settings2, X, Menu, Check, AlertTriangle, Grid2X2, Users, Trophy, BookOpen, Map as MapIcon } from 'lucide-react'
 import { statistics, ACTIVE, KEY, STORAGE_KEY, getScore, validateData, changeScore } from './data'
 import { unlockAchievements, validateMains } from './achievements'
 import { Achievements, MainsEditor, AchievementNotice } from './progression'
@@ -33,6 +33,8 @@ import './effects/effects.css'
 import "./showcase/showcase.css"
 import "./mobile.css"
 import "./community.css"
+import './mapAtlas.css'
+import { MapAtlas } from './MapAtlas.jsx'
 import { installButtonPulse } from "./buttonPulse.js"
 
 const storage = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }
@@ -349,6 +351,7 @@ function App() {
           />
         )}
         {page === 'agent' && <Agent key={agent} {...context} agent={agent} prefs={prefs} transition={activeEvent?.agent===agent ? activeEvent.change : ''} blocked={!!dialog || !!reward} />}
+        {page === 'maps' && <MapAtlas />}
         {page === 'gallery' && <Gallery {...{ level, setLevel, settings, prefs }} onPlay={setReward} />}
         {page === 'stats' && <Stats {...context} />}
         {page === 'achievements' && <Achievements data={data}/>} 
@@ -374,7 +377,7 @@ function App() {
       <nav className="mobile-nav" aria-label="Основная навигация">
         {[
           ['matrix','Матрица',Grid2X2],['agents','Агенты',Users],
-          ['achievements','Награды',Trophy],['workshop','База',BookOpen],
+          ['maps','Карты',MapIcon],['achievements','Награды',Trophy],['workshop','База',BookOpen],
         ].map(([id,label,Icon]) => <a key={id} href={'#'+id} aria-current={(page==='agent'?'agents':page)===id?'page':undefined} onClick={()=>setMenu(false)}><Icon/><span>{label}</span></a>)}
         <button onClick={()=>setMenu(true)} aria-label="Открыть все разделы" aria-expanded={menu}><Menu/><span>Ещё</span></button>
       </nav>
