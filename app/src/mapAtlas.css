@@ -121,3 +121,17 @@
 @keyframes atlas-label-reveal {from{opacity:0}to{opacity:1}}
 .atlas-map-block,.atlas-marker {animation:atlas-label-reveal .18s ease-out both}
 @media(prefers-reduced-motion:reduce){.atlas-map-block,.atlas-marker{animation:none}}
+
+/* Fixed fitted crop, not a zoomed scroll surface. Labels and leaders live in
+   a separate overlay, so dense positions stay visible even in narrow views. */
+.atlas-frame {position:relative;overflow:hidden;height:min(68dvh,100cqw);touch-action:pan-y;overscroll-behavior:auto}
+.atlas-frame-detail {height:min(72dvh,max(340px,100cqw))}
+.atlas-crop {position:absolute;overflow:hidden;pointer-events:none}
+.atlas-crop-image {position:absolute;pointer-events:none}
+.atlas-callout-line {position:absolute;z-index:2;height:1px;transform-origin:0 50%;background:var(--marker-tone);opacity:.69;pointer-events:none}
+.atlas-callout-active {opacity:1;height:2px;box-shadow:0 0 6px var(--marker-tone)}
+.atlas-callout-anchor {position:absolute;z-index:3;width:5px;height:5px;background:var(--marker-tone);border-radius:50%;transform:translate(-50%,-50%);box-shadow:0 0 5px var(--marker-tone);pointer-events:none}
+.atlas-callout-label {position:absolute;z-index:4;display:flex;align-items:center;justify-content:center;text-align:center;padding:1px 3px;border:1px solid color-mix(in srgb,var(--marker-tone) 55%,#161b29);border-radius:4px;color:#f5f2ff;background:#0b0f18f5;font-weight:700;line-height:1.04;white-space:normal;overflow-wrap:anywhere;cursor:pointer;touch-action:manipulation;animation:atlas-label-reveal .18s ease-out both}
+.atlas-callout-label:hover,.atlas-callout-label:focus-visible,.atlas-callout-label.atlas-marker-selected {z-index:6;border-color:var(--marker-tone);background:#252036;box-shadow:0 0 12px var(--marker-tone)}
+@media(max-width:767px){.atlas-frame{height:min(65dvh,100cqw)}.atlas-frame-detail{height:min(67dvh,max(385px,110cqw))}}
+@media(prefers-reduced-motion:reduce){.atlas-callout-label{animation:none}}

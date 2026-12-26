@@ -44,3 +44,23 @@ test('map blocks partition all callouts and center zoom on the selected region',
  assert.equal(blockZoom(blocks[2],320,320,320),3.2)
  assert.deepEqual(buildMapBlocks(),[])
 })
+
+test('community labels are independent and detailed crop fits every point without scrolling',async()=>{
+ const {localizeCallouts}=await import('../src/communityCallouts.js')
+ const {buildMapBlocks,fitBlockFrame,layoutBlockLabels}=await import('../src/mapAtlas.js')
+ const points=Array.from({length:10},(_,i)=>({id:i,type:'A',region:i?'Main':'Site',text:i?'A Main':'A Site',x:.3+i*.03,y:.1+i*.014}))
+ const en=localizeCallouts('Abyss',points,'en-US'),ru=localizeCallouts('Abyss',points,'ru-RU')
+ assert.ok(en.some(p=>p.text==='A Backsite'))
+ assert.ok(ru.some(p=>p.text==='Дефолт'))
+ assert.ok(ru.some(p=>p.text==='Плент А'))
+ assert.ok(ru.some(p=>p.text==='Бэксайт'))
+ assert.equal(en.length,ru.length)
+ const block=buildMapBlocks(en).find(b=>b.key==='A')
+ for(const [w,h] of [[320,385],[700,600]]){
+  const f=fitBlockFrame(block,w,h)
+  assert.ok(f.cropW<=w&&f.cropH<=h)
+  const ls=layoutBlockLabels(block.points,f,w,h)
+  assert.equal(ls.length,block.points.length)
+  for(const l of ls){assert.ok(l.ax>=0&&l.ax<=w&&l.ay>=0&&l.ay<=h);assert.ok(l.x>=0&&l.y>=0&&l.x+l.w<=w&&l.y+l.h<=h)}
+ }
+})
