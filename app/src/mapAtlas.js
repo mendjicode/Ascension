@@ -53,3 +53,31 @@ export function loadAtlas(language='en-US', fetcher=fetch) {
   }
   return pending.get(language)
 }
+
+// Use the catalog's actual region membership, not artificial rectangular
+// subdivisions. The full bounds are used for zoom; the site/spawn for its label.
+export function buildMapBlocks(positions = []) {
+  const names = {A:'A Site',B:'B Site',C:'C Site',Mid:'Mid',DefenderSide:'CT Spawn',AttackerSide:'T Spawn'}
+  const groups = new Map()
+  for (const p of positions) {
+    const key = p.type || p.group || 'Other'
+    if (!groups.has(key)) groups.set(key,[])
+    groups.get(key).push(p)
+  }
+  return [...groups].map(([key,points])=>{
+    const minX=Math.min(...points.map(p=>p.x)), maxX=Math.max(...points.map(p=>p.x))
+    const minY=Math.min(...points.map(p=>p.y)), maxY=Math.max(...points.map(p=>p.y))
+    const center={x:(minX+maxX)/2,y:(minY+maxY)/2}
+    const anchor=points.find(p=>/^(site|spawn|точка|база|место появления|зона появления)(\s|$)/i.test(p.region))
+      || points.reduce((best,p)=>Math.hypot(p.x-center.x,p.y-center.y)<Math.hypot(best.x-center.x,best.y-center.y)?p:best)
+    return {key,label:names[key]||points[0].group||key,points,count:points.length,anchor,center,bounds:{minX,maxX,minY,maxY}}
+  }).sort((a,b)=>(Object.keys(names).indexOf(a.key)+7)%7-(Object.keys(names).indexOf(b.key)+7)%7)
+}
+
+export function blockZoom(block, width, height, baseWidth, ratio=1) {
+  if(!block||!width||!height||!baseWidth)return 2.25
+  const {minX,maxX,minY,maxY}=block.bounds
+  const fitX=width/(baseWidth*Math.max(.14,maxX-minX+.19))
+  const fitY=height/(baseWidth/ratio*Math.max(.14,maxY-minY+.19))
+  return Math.max(1.6,Math.min(3.2,fitX,fitY))
+}

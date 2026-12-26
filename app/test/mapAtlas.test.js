@@ -25,3 +25,22 @@ test('map requests allow supported languages and can retry a failure',async()=>{
  const atlas=await loadAtlas('ru-RU',async()=>({ok:true,json:async()=>({data:[row]})}))
  assert.equal(atlas.Ascent.positions.length,1)
 })
+
+test('map blocks partition all callouts and center zoom on the selected region',async()=>{
+ const {buildMapBlocks,blockZoom}=await import('../src/mapAtlas.js')
+ const points=[
+  {id:0,type:'A',region:'Site',text:'A Site',x:.3,y:.1},
+  {id:1,type:'A',region:'Bridge',text:'A Bridge',x:.6,y:.2},
+  {id:2,type:'B',region:'Main',text:'B Main',x:.4,y:.8},
+  {id:3,type:'DefenderSide',region:'Spawn',text:'Defender Side Spawn',x:.02,y:.4},
+ ]
+ const blocks=buildMapBlocks(points)
+ assert.deepEqual(blocks.map(b=>b.label),['A Site','B Site','CT Spawn'])
+ assert.deepEqual(blocks.flatMap(b=>b.points),points)
+ assert.equal(blocks[0].anchor,points[0])
+ assert.deepEqual(blocks[0].points.map(p=>p.text),['A Site','A Bridge'])
+ assert.ok(Math.abs(blocks[0].center.x-.45)<1e-8)
+ assert.ok(blockZoom(blocks[0],320,320,320)>1)
+ assert.equal(blockZoom(blocks[2],320,320,320),3.2)
+ assert.deepEqual(buildMapBlocks(),[])
+})
