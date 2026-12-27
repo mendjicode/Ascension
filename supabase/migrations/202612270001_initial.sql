@@ -74,6 +74,23 @@ alter table public.lineup_media enable row level security;
 alter table public.lineup_likes enable row level security;
 alter table public.lineup_reports enable row level security;
 
+-- Keep this migration safe to re-apply during initial setup.
+drop policy if exists "profile owner manages profile" on public.profiles;
+drop policy if exists "public profiles are readable" on public.profiles;
+drop policy if exists "snapshot owner access" on public.snapshots;
+drop policy if exists "media owner access" on public.media;
+drop policy if exists "published lineups readable" on public.lineups;
+drop policy if exists "lineup owners manage lineups" on public.lineups;
+drop policy if exists "published lineup media readable" on public.lineup_media;
+drop policy if exists "owners manage lineup media" on public.lineup_media;
+drop policy if exists "published likes readable" on public.lineup_likes;
+drop policy if exists "users manage own likes" on public.lineup_likes;
+drop policy if exists "users manage own reports" on public.lineup_reports;
+drop policy if exists "users read own media objects" on storage.objects;
+drop policy if exists "users upload own media objects" on storage.objects;
+drop policy if exists "users update own media objects" on storage.objects;
+drop policy if exists "users delete own media objects" on storage.objects;
+
 create policy "profile owner manages profile" on public.profiles for all to authenticated
  using(auth.uid()=id) with check(auth.uid()=id);
 create policy "public profiles are readable" on public.profiles for select to anon,authenticated using(is_public);
