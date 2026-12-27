@@ -111,7 +111,7 @@ async function upload(e,r,u,id){
  try{await e.MEDIA.put(u.id+'/'+id,bytes,{httpMetadata:{contentType:type}})}catch(err){await run(e,'DELETE FROM media WHERE user_id=? AND id=? AND digest=?',u.id,id,hash);throw err}
  return j({ok:true})
 }
-const publicSelect="SELECT l.*, (SELECT COUNT(*) FROM lineup_likes k WHERE k.lineup_id=l.id) AS likes, COALESCE(json_extract(s.json,'$.data.community.profile.public'),1) AS profilePublic FROM lineups l LEFT JOIN snapshots s ON s.user_id=l.owner_id"
+const publicSelect="SELECT l.*, l.owner_id AS authorId, (SELECT COUNT(*) FROM lineup_likes k WHERE k.lineup_id=l.id) AS likes, COALESCE(json_extract(s.json,'$.data.community.profile.public'),1) AS profilePublic FROM lineups l LEFT JOIN snapshots s ON s.user_id=l.owner_id"
 const publicRow=r=>{const raw=r.profilePublic;const profilePublic=raw===true||raw===1||raw==='1'||raw==='true'||raw==null;return {...JSON.parse(r.payload),publicId:r.id,author:r.author,authorId:r.owner_id||null,profilePublic,likes:Number(r.likes)||0,publishedAt:r.published_at}}
 async function snapshot(e,r,u){
  const row=await one(e,'SELECT rev,json,updated_at FROM snapshots WHERE user_id=?',u.id)
