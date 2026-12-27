@@ -7,6 +7,9 @@
 6. Moderators are granted by an administrator only, via trusted app_metadata `ascension_admin: true`. Do not use editable user_metadata.
 7. For future schema changes, add a new timestamped migration; never rewrite applied production migrations.
 
+## Public profile matrix and lineup author links
+Apply `migrations/202612270005_public_profile_links.sql` after `202612270004_public_profile_matrix.sql`. It refreshes the public profile RPC to return the saved score map and safe author metadata for published lineups. Expose `public.ascension_profile` through Data API after applying the migration.
+
 ## VALORANT rank integration
 Apply `migrations/202612270003_riot_rank.sql`. The rank table is not writable by client accounts; public rank lookup checks both public profile and explicit rank sharing. The HenrikDev v3 adapter queries only a verified PUUID, not arbitrary typed names. The provider's peak is all-time (the act is indicated if available), not necessarily the current act.
 Before enabling: obtain Riot's approval and implement Riot Sign On with explicit opt-in. The trusted server OAuth callback (not implemented here) must set `app_metadata.ascension_riot` to {verified:true,rankOptIn:true,puuid,riotId,region} only after successful verification and remove/revoke it on disconnect. Never set these fields from user input or user_metadata. Register and obtain an authorized HenrikDev API key if using that provider. Deploy `supabase functions deploy riot-rank --no-verify-jwt` (the function validates every bearer token via Auth itself). Set the secrets `HENRIK_API_KEY` and `RIOT_RANK_ENABLED=true` only after approval and verified OAuth implementation. Do not put keys in frontend or GitHub. Verify with two separate accounts and opt-out before enabling in production. No fake rank is shown during setup.
