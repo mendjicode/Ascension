@@ -438,3 +438,21 @@ aside .sidebar-account>.sidebar-avatar{width:34px;box-shadow:none;border-width:1
 .profile-matrix td span{display:grid;place-items:center;width:27px;height:25px;border:1px solid color-mix(in srgb,var(--matrix-level) 42%,#343b50);border-radius:5px;background:color-mix(in srgb,var(--matrix-level) 13%,#141927);color:var(--matrix-level);font-weight:800}
 .profile-matrix td span[data-level="0"]{color:#697287;border-color:#343b50;background:#111522}
 @media(max-width:600px){.profile-matrix table{font-size:10px}.profile-matrix td span{width:24px;height:23px}.profile-matrix-heading{align-items:flex-start;flex-direction:column}}
+
+
+/* Public profile: compact, linked lineup rows and a stable sign-in layout. */
+.profile-lineup-link{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:9px 0;border-bottom:1px solid #30364a;min-width:0}
+.profile-lineup-link:last-child{border-bottom:0}
+.profile-lineup-link>a{font-weight:650;overflow-wrap:anywhere}
+.profile-lineup-link small{font-size:11px;color:#8f9ab6}
+.profile-lineup-link small a,.lineup-content .community-small a{color:#c4b4ff;text-decoration:underline;text-underline-offset:3px}
+.welcome-card{width:min(100%,700px);min-width:0}
+.welcome-card>.welcome-actions{width:100%;max-width:none;box-sizing:border-box;margin:0;padding:0;gap:13px;background:transparent;border:0;box-shadow:none}
+.welcome-card>.community-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;gap:10px}
+.welcome-card>.community-actions>.btn{width:100%;min-width:0;min-height:50px;padding:10px 12px;white-space:normal;text-align:center;line-height:1.25}
+.welcome-card>.welcome-divider{width:100%}
+.welcome-card>.welcome-guest{box-sizing:border-box}
+@media(max-width:440px){
+ .welcome-card>.community-actions{grid-template-columns:1fr}
+ .welcome-card>.community-actions>.btn{min-height:46px}
+}
