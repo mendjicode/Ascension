@@ -25,8 +25,9 @@ import { engine } from './effects/renderer'
 import { stageOf, direction } from './showcase/profiles'
 import { EvolutionNotice } from './showcase/AgentShowcase'
 import {migrateCommunity,cleanCommunity} from './community.js'
-import {packBackup,restoreMedia} from './media.js'
+import {packBackup,restoreMedia,setMediaScope,copyGuestMedia} from './media.js'
 import {useCloud} from './cloud.js'
+import {useSupabaseAuth} from './supabaseAuth.js'
 import {Notes,Workshop,Profile,PublicProfile,Welcome} from './CommunityViews.jsx'
 import './style.css'
 import './effects/effects.css'
@@ -37,7 +38,7 @@ import './mapAtlas.css'
 import { MapAtlas } from './MapAtlas.jsx'
 import { installButtonPulse } from "./buttonPulse.js"
 
-const storage = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }
+const guestStorage = { getItem: (k) => localStorage.getItem(k), setItem: (k, v) => localStorage.setItem(k, v) }
 const pageNames = {
   ...Object.fromEntries(NAV.map(([key, label]) => [key, label])),
   matrix: 'Матрица мастерства',
@@ -111,7 +112,9 @@ function Modal({ children, close, big, warning }) {
     </div>
   )
 }
-function App() {
+function App({user,onExitGuest}) {
+  const storage = user ? {getItem:k=>localStorage.getItem('ascension-account:'+user.id+':'+k),setItem:(k,v)=>localStorage.setItem('ascension-account:'+user.id+':'+k,v)} : guestStorage
+
   const [snapshot, setSnapshot] = useState(() => {const s=openData(storage);return {...s,data:migrateCommunity(s.data)}})
   const { data, raw, error, damaged } = snapshot
   const [prefs, setPrefs] = useState(() => readPreferences(storage))
@@ -246,16 +249,16 @@ function App() {
     if(error||!persist(d))return false
     if(p)update({quality:[0,1,2,3].includes(p.quality)?p.quality:1,quiet:p.quiet===true,monitor:p.monitor===true})
     return true
-  })
-  const [welcome,setWelcome] = useState(() => localStorage.getItem('ascension-entry-mode') !== 'guest')
-  useEffect(() => { if (cloud.session?.user) setWelcome(false) }, [cloud.session?.user?.id])
-  function enterGuest() {
-    localStorage.setItem('ascension-entry-mode','guest')
-    setWelcome(false)
-    if (location.hash) location.hash = 'matrix'
+  },user)
+  function exitGuest(){onExitGuest()}
+  async function importGuest(){
+    const guest=openData(guestStorage)
+    if(guest.error){say(guest.error,true);return}
+    if(!guest.raw){say('Гостевого сохранения нет',true);return}
+    if(confirm('Скопировать гостевой прогресс в этот аккаунт? Текущая копия аккаунта будет заменена, включая облачную при активной синхронизации. Гостевая копия сохранится.')) {
+      try{const d=migrateCommunity(guest.data);await copyGuestMedia(d,user.id);if(persist(d)){update(readPreferences(guestStorage));say('Гостевой прогресс скопирован. Проверь облачную синхронизацию.')}}catch(e){say(e.message,true)}
+    }
   }
-  function exitGuest(){ localStorage.removeItem('ascension-entry-mode'); location.hash='matrix'; setWelcome(true) }
-  if (welcome && !cloud.session?.user) return <Welcome cloud={cloud} onGuest={enterGuest}/>
   function save(name, map, value) {
     const prev = getScore(data, name, map)
     const next = changeScore(data,name,map,value)
@@ -357,8 +360,8 @@ function App() {
         {page === 'achievements' && <Achievements data={data}/>} 
         {page === 'history' && <Activity data={data.history} search />}
         {page === 'notes' && <Notes data={data} save={saveCommunity}/>}
-        {page === 'workshop' && (cloud.session?.user ? <Workshop key={loc.id||"workshop"} initialId={loc.id} data={data} save={saveCommunity} cloud={cloud}/> : <section className="community-page"><article className="panel community-empty"><BookOpen size={35}/><h2>Мастерская доступна после входа</h2><p>Войди через Google, чтобы пользоваться раскидками сообщества.</p><button className="btn primary" disabled={!cloud.session?.configured} onClick={()=>location.href='/api/auth/start'}>Войти / создать аккаунт</button></article></section>)}
-        {page === 'profile' && <Profile data={data} save={saveCommunity} cloud={cloud} download={download} onExitGuest={exitGuest}/>}
+        {page === 'workshop' && (cloud.session?.user ? <Workshop key={loc.id||"workshop"} initialId={loc.id} data={data} save={saveCommunity} cloud={cloud}/> : <section className="community-page"><article className="panel community-empty"><BookOpen size={35}/><h2>Мастерская доступна после входа</h2><p>Войди в аккаунт, чтобы пользоваться раскидками сообщества.</p><button className="btn primary" disabled={!cloud.session?.configured} onClick={exitGuest}>Войти / создать аккаунт</button></article></section>)}
+        {page === 'profile' && <Profile data={data} save={saveCommunity} cloud={cloud} download={download} onExitGuest={exitGuest} onImportGuest={user?importGuest:null}/>}
         {page === 'player' && <PublicProfile key={loc.id} id={loc.id}/>}
         {page === 'backup' && (
           <Backup
@@ -449,4 +452,15 @@ function App() {
     </>
   )
 }
-createRoot(document.getElementById('root')).render(<App />)
+function Root(){
+ const auth=useSupabaseAuth()
+ const [guest,setGuest]=useState(()=>localStorage.getItem('ascension-entry-mode')==='guest')
+ function enterGuest(){localStorage.setItem('ascension-entry-mode','guest');setGuest(true);location.hash='matrix'}
+ function exitGuest(){localStorage.removeItem('ascension-entry-mode');setGuest(false);location.hash='matrix'}
+ useEffect(()=>{if(auth.user){localStorage.removeItem('ascension-entry-mode');setGuest(false)}},[auth.user?.id])
+ if(auth.loading)return <main className="welcome-screen"><section className="welcome-card"><h2>ASCENSION</h2><p>Загрузка…</p></section></main>
+ if(auth.recovery||(!auth.user&&!guest))return <Welcome auth={auth} onGuest={enterGuest}/>
+ setMediaScope(auth.user?.id)
+ return <App key={auth.user?.id||'guest'} user={auth.user} onExitGuest={exitGuest}/>
+}
+createRoot(document.getElementById('root')).render(<Root />)

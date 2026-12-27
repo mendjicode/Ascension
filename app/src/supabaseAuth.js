@@ -1,40 +1,20 @@
-import { useCallback, useEffect, useState } from 'react'
-import { requireSupabase, supabase, supabaseConfigured } from './supabase.js'
-
-export function useSupabaseAuth() {
-  const [session,setSession]=useState(null)
-  const [status,setStatus]=useState(supabaseConfigured?'checking':'unconfigured')
-  const [error,setError]=useState('')
-  useEffect(()=>{
-    let alive=true
-    const init=async()=>{
-      try {
-        const redirected=requireSupabase().acceptRedirectSession()
-        if(redirected){
-          history.replaceState({},'',location.pathname+location.search)
-          if(alive){setSession(redirected);setStatus('authenticated')}
-          return
-        }
-        const current=await requireSupabase().getSession()
-        if(alive){setSession(current);setStatus(current?'authenticated':'guest')}
-      } catch(e){if(alive){setError(e.message);setStatus('error')}}
-    }
-    if(supabaseConfigured)init()
-    return()=>{alive=false}
-  },[])
-  const signInWithEmail=useCallback(async(email,redirectTo=location.origin)=>{
-    setError('')
-    try{await requireSupabase().signInWithOtp(email,redirectTo);return true}
-    catch(e){setError(e.message);throw e}
-  },[])
-  const signInWithGoogle=useCallback(async(redirectTo=location.origin)=>{
-    setError('')
-    try{return await requireSupabase().signInWithGoogle(redirectTo)}
-    catch(e){setError(e.message);throw e}
-  },[])
-  const signOut=useCallback(async()=>{
-    try{await requireSupabase().signOut();setSession(null);setStatus('guest')}
-    catch(e){setError(e.message);throw e}
-  },[])
-  return {session,user:session?.user??null,status,error,configured:supabaseConfigured,signInWithEmail,signInWithGoogle,signOut}
+import {useEffect,useState} from 'react'
+import {supabase,unwrap,redirectURL} from './supabase.js'
+export function useSupabaseAuth(){
+ const [state,setState]=useState({loading:true,user:null,recovery:false,error:''})
+ useEffect(()=>{
+  let alive=true
+  const {data:{subscription}}=supabase.auth.onAuthStateChange((event,session)=>{
+   if(!alive)return
+   setState(s=>({loading:false,user:session?.user||null,recovery:event==='PASSWORD_RECOVERY'||(!!session&&s.recovery),error:''}))
+  })
+  supabase.auth.getSession().then(({error})=>{if(alive&&error)setState(s=>({...s,loading:false,error:error.message}))}).catch(error=>{if(alive)setState(s=>({...s,loading:false,error:error.message}))})
+  return()=>{alive=false;subscription.unsubscribe()}
+ },[])
+ return {...state,async submit(mode,email,password){
+  if(mode==='register'){const result=unwrap(await supabase.auth.signUp({email,password,options:{emailRedirectTo:redirectURL()}}));return result.session?'':'Проверь почту и подтверди регистрацию.'}
+  if(mode==='reset'){unwrap(await supabase.auth.resetPasswordForEmail(email,{redirectTo:redirectURL()}));return 'Если аккаунт существует, письмо для восстановления отправлено.'}
+  if(mode==='recovery'){unwrap(await supabase.auth.updateUser({password}));setState(s=>({...s,recovery:false}));return ''}
+  unwrap(await supabase.auth.signInWithPassword({email,password}));return ''
+ }}
 }

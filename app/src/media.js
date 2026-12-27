@@ -13,8 +13,22 @@ async function run(mode,fn){
  tx.onerror=tx.onabort=()=>{db.close();reject(tx.error||Error('Не удалось записать медиа'))}
  })
 }
-export const mediaGet=id=>run('readonly',s=>s.get(id))
-export const mediaPut=(id,blob)=>run('readwrite',s=>s.put(blob,id))
+let scope=''
+export const setMediaScope=userId=>{scope=userId?'account:'+userId+':':''}
+export const mediaGet=id=>{const key=scope+id;return run('readonly',s=>s.get(key))}
+export const mediaPut=(id,blob)=>{const key=scope+id;return run('readwrite',s=>s.put(blob,key))}
+export async function copyGuestMedia(data,userId){
+ const prefix='account:'+userId+':'
+ for(const ref of allMedia(data)){
+  const blob=await run('readonly',s=>s.get(ref.id))
+  if(!blob||blob.type!==ref.type||blob.size!==ref.size)throw Error('Гостевой файл отсутствует: '+ref.name)
+  await inspectFile(blob)
+  const key=prefix+ref.id
+  const old=await run('readonly',s=>s.get(key))
+  if(old){const a=new Uint8Array(await old.arrayBuffer()),b=new Uint8Array(await blob.arrayBuffer());if(a.length!==b.length||!a.every((v,i)=>v===b[i]))throw Error('Конфликт гостевого медиа')}
+  else await run('readwrite',s=>s.put(blob,key))
+ }
+}
 export async function inspectFile(blob){
  const a=new Uint8Array(await blob.slice(0,16).arrayBuffer())
  const str=(i,n)=>String.fromCharCode(...a.slice(i,i+n))
