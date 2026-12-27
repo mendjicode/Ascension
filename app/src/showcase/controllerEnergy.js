@@ -1,5 +1,6 @@
 // Effects use the original 1190 × 670 composition. Keep emitters near the
 // artwork's existing energy/background, never over the agent's face or UI.
+import { drawNewAgentEnergy } from './newAgentEnergy.js'
 const W=1190,H=670,TAU=Math.PI*2
 const sin=Math.sin,cos=Math.cos
 const fract=n=>n-Math.floor(n)
@@ -148,7 +149,8 @@ function tide(c,s,t,q,p){
 const effects={cosmic,orbital,rebirth,tide}
 export function drawControllerEnergy(c,p,s,t,quality=1){
   c.clearRect(0,0,W,H)
-  if(!s||!effects[p.style])return
+  if(!s)return
+  if(!effects[p.style]) { drawNewAgentEnergy(c,p,s,t,quality); return }
   c.save();c.globalCompositeOperation='lighter'
   effects[p.style](c,s,t,quality,p)
   c.restore()

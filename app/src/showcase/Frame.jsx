@@ -1,7 +1,7 @@
 import React, { useId } from 'react'
 import { Eye, Zap, Triangle, Diamond, Eclipse, Scan, Shield, Crosshair, Sparkles, Target, Feather, Waves } from 'lucide-react'
 
-const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond, cosmic: Sparkles, orbital: Target, rebirth: Feather, tide: Waves }
+const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond, cosmic: Sparkles, orbital: Target, rebirth: Feather, tide: Waves, resonance: Waves, venom: Shield, seismic: Zap, nightmare: Eye }
 export const roles = { controller: Eclipse, initiator: Scan, sentinel: Shield, duelist: Crosshair }
 export function Insignia({ style }) {
   const Mark = marks[style] || Diamond
@@ -16,10 +16,18 @@ const blades = {
   orbital: 'M3 102V36L37 2H126L116 11H43L13 43V85Z M17 54V43L43 17H83L74 23H47L23 47Z',
   rebirth: 'M3 92Q3 35 32 14Q57 -1 105 2Q49 12 27 35Q14 53 9 80Z M22 38Q60 5 88 16Q65 33 33 30Z',
   tide: 'M2 101Q2 43 27 19Q49 -4 104 3Q64 9 46 21Q19 40 14 69L8 92Z M15 50Q47 15 90 15Q52 25 37 38Z',
+  resonance: 'M2 95V62L10 62V44L18 44V32L30 32V18L46 18V4H105L86 13H52L37 28H28V48H19V71H10V88Z',
+  venom: 'M2 96L2 52 15 34 15 22 35 4 110 4 93 12 43 12 25 32 25 46 12 60 8 85Z',
+  seismic: 'M2 106L2 57 16 42 13 30 41 2H128L114 13 67 13 54 21 43 17 26 40 29 49 12 70Z',
+  nightmare: 'M2 100Q6 48 24 31L15 25Q42 1 105 3Q67 13 44 31L36 24Q22 51 9 83Z',
   standard: 'M2 85V33L33 2H94L76 9H35L9 36V68Z',
 }
 
 const accents = {
+  resonance: 'M25 42H30V25H35V47H40V17H45V37H50V23H55V42H60V29H65V42Z M73 10H78V24H73Z M84 10H89V19H84Z',
+  venom: 'M23 39L34 20H56L67 39 56 58H34Z M30 39L38 25H52L60 39 52 53H38Z M75 16L84 8 93 16 84 24Z',
+  seismic: 'M16 63L31 34 41 39 56 14 67 14 49 48 39 43 25 67Z M77 10H103L94 18H73Z',
+  nightmare: 'M22 35Q45 13 69 35Q45 58 22 35Z M40 35A5 10 0 1 0 50 35A5 10 0 1 0 40 35Z M74 18L101 8 84 24Z',
   cosmic: 'M49 13L54 24 65 29 54 34 49 45 44 34 33 29 44 24Z M93 11L98 20 107 25 98 30 93 39 88 30 79 25 88 20Z',
   orbital: 'M19 54L39 34H58L36 56H26L19 64Z M68 18H79L69 28H58Z M85 18H96L86 28H75Z',
   rebirth: 'M40 23Q12 -3 25 26Q28 39 40 31Q26 57 43 43Q47 38 40 29Q57 54 68 39Q68 30 46 28Q76 8 56 10Q47 11 40 23Z',
@@ -159,6 +167,10 @@ export function Badge({ stage, style }) {
           {style === 'cosmic' && <ellipse cx="90" cy="96" rx="85" ry="66" transform="rotate(-35 90 96)" strokeDasharray="22 10 2 8" />}
           {style === 'orbital' && <path d="M56 19H124 M17 59V78M163 59V78 M17 119V133 M163 119V133 M56 173H124" strokeWidth="2" />}
           {style === 'rebirth' && <path d="M25 67Q0 24 52 34Q31 40 25 67 M155 67Q180 24 128 34Q149 40 155 67 M37 147Q54 172 72 163 M143 147Q126 172 108 163" />}
+          {style === 'resonance' && <path d="M12 95H22L28 80 36 109 44 77 52 96H65 M115 96H127L135 77 143 109 151 80 159 96H170" strokeWidth="2" />}
+          {style === 'venom' && <path d="M20 53L40 42 60 53V76L40 87 20 76Z M120 116L140 105 160 116V139L140 150 120 139Z" />}
+          {style === 'seismic' && <path d="M16 55L33 71 24 85 43 97 25 118 M163 55L146 71 155 85 136 97 154 118" strokeWidth="2" />}
+          {style === 'nightmare' && <path d="M16 52Q37 27 58 52Q37 77 16 52Z M122 140Q143 115 164 140Q143 165 122 140Z M37 43V61 M143 131V149" />}
           {style === 'tide' && <path d="M12 93Q29 68 39 91T69 91 M111 101Q127 76 139 99T168 99" />}
         </g>}
         {stage >= 7 && <circle cx="90" cy="96" r="74" stroke="var(--trim)" strokeDasharray="1 5" />}

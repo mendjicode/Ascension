@@ -42,6 +42,30 @@ function threePoses(id) {
   return Object.fromEntries([0,4,7].map(stage=>[stage,'./showcase/'+id+stage+'.webp']))
 }
 export const SIGNATURES = {
+  Miks: {
+    art: threePoses('miks'), evolution: 'three',
+    style: 'resonance', title: 'RESONANCE',
+    primary: '#f6bc42', secondary: '#bf79ff',
+    bio: 'Микс меняет ритм боя звуковыми импульсами и поддерживает команду, помогая ей захватывать пространство.',
+  },
+  Viper: {
+    art: threePoses('viper'), evolution: 'three',
+    style: 'venom', title: 'TOXIN',
+    primary: '#8fdb35', secondary: '#e3ff8c',
+    bio: 'Вайпер управляет токсинами и перекрывает обзор, превращая опасные для противника участки карты в своё преимущество.',
+  },
+  Breach: {
+    art: threePoses('breach'), evolution: 'three',
+    style: 'seismic', title: 'FAULT LINE',
+    primary: '#ff8b38', secondary: '#ffdf98',
+    bio: 'Брич сотрясает поле боя сейсмическими зарядами и оглушает врагов, открывая команде путь через оборону.',
+  },
+  Fade: {
+    art: threePoses('fade'), evolution: 'three',
+    style: 'nightmare', title: 'NIGHTFALL',
+    primary: '#a17bea', secondary: '#e3a8ff',
+    bio: 'Фейд использует страх, чтобы обнаруживать противников и охотиться на них с помощью кошмарных сущностей.',
+  },
   Astra: {
     art: threePoses('astra'), evolution: 'three',
     style: 'cosmic', title: 'ASTRAL',

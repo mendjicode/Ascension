@@ -47,9 +47,9 @@ function local(path) {
   assert.ok(bytes.length > 250)
   if (path.endsWith('.webp')) assert.equal(bytes.toString('ascii', 8, 12), 'WEBP')
 }
-test('Eight custom sets and the other 22 profiles resolve local artwork at all stages', () => {
+test('Twelve custom sets and the other 18 profiles resolve local artwork at all stages', () => {
   assert.equal(AGENTS.length, 30)
-  assert.deepEqual(Object.keys(SIGNATURES).sort(), ['Astra', 'Brimstone', 'Clove', 'Cypher', 'Harbor', 'KAY/O', 'Neon', 'Omen'])
+  assert.deepEqual(Object.keys(SIGNATURES).sort(), ['Astra', 'Breach', 'Brimstone', 'Clove', 'Cypher', 'Fade', 'Harbor', 'KAY/O', 'Miks', 'Neon', 'Omen', 'Viper'])
   for (const { name, role } of AGENTS) {
     const p = profileOf(name)
     assert.equal(p.role.id, role)
@@ -63,8 +63,8 @@ test('Every map in both pools has a standalone miniature', () => {
   MAPS.forEach((map) => local('/showcase/maps/' + map.toLowerCase() + '.webp'))
 })
 
-test('New controllers have 0–3, 4–6 and 7–8 poses with individual styles', () => {
-  const styles = {Astra:'cosmic',Brimstone:'orbital',Clove:'rebirth',Harbor:'tide'}
+test('New three-pose agents have 0–3, 4–6 and 7–8 art with individual styles', () => {
+  const styles = {Astra:'cosmic',Brimstone:'orbital',Clove:'rebirth',Harbor:'tide',Miks:'resonance',Viper:'venom',Breach:'seismic',Fade:'nightmare'}
   for (const [agent, style] of Object.entries(styles)) {
     const p = profileOf(agent)
     assert.equal(p.style, style)
@@ -78,7 +78,7 @@ test('New controllers have 0–3, 4–6 and 7–8 poses with individual styles',
 test('All new controller effects render every stage and quality without invalid geometry', async () => {
   const {drawControllerEnergy} = await import('../src/showcase/controllerEnergy.js')
   const methods = ['clearRect','save','restore','fillRect','beginPath','moveTo','lineTo','bezierCurveTo','quadraticCurveTo','ellipse','stroke','fill','closePath','translate','rotate','scale']
-  for (const agent of ['Astra','Brimstone','Clove','Harbor']) {
+  for (const agent of ['Astra','Brimstone','Clove','Harbor','Miks','Viper','Breach','Fade']) {
     const profile=profileOf(agent)
     for (let quality=0;quality<4;quality++) {
       const counts=[]

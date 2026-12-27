@@ -1164,3 +1164,57 @@ main[data-still='true'] .ev-change {
   .ev[data-evolution='three'] .ev-role {white-space:normal}
 }
 main[data-still='true'] .ev[data-evolution='three'] *::before,main[data-still='true'] .ev[data-evolution='three'] *::after {animation:none!important;transition:none!important}
+
+/* Miks, Viper, Breach, Fade: individual frame materials and feedback. */
+.ev[data-style='resonance'] {--metal:linear-gradient(112deg,#36244f,var(--ice),#f6bc42 27%,#654091 50%,var(--trim) 70%,#352043)}
+.ev[data-style='venom'] {--metal:linear-gradient(112deg,#172e19,var(--ice),#70ab2c 26%,#20352b 48%,var(--trim) 70%,#324520)}
+.ev[data-style='seismic'] {--metal:linear-gradient(112deg,#352722,#dfb898,#c7672c 30%,#44332e 48%,var(--trim) 70%,#59433a)}
+.ev[data-style='nightmare'] {--metal:linear-gradient(112deg,#181629,#d3baff,#6e50a6 28%,#2b2340 49%,var(--trim) 72%,#36274a)}
+.ev[data-style='resonance']:not([data-stage='0']) .ev-info h2:after {
+  top:30%;height:40%;width:30%;right:-37%;transform:none;
+  background:repeating-linear-gradient(90deg,var(--lit) 0 12%,transparent 12% 20%);
+  clip-path:polygon(0 42%,15% 42%,15% 20%,30% 20%,30% 65%,44% 65%,44% 0,58% 0,58% 100%,72% 100%,72% 28%,85% 28%,85% 49%,100% 49%,100% 70%,0 70%);
+}
+.ev[data-style='venom']:not([data-stage='0']) .ev-info h2:after {
+  height:36%;top:32%;right:-30%;width:22%;transform:none;
+  clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);
+  background:radial-gradient(var(--ice),var(--lit) 45%,transparent 70%);
+}
+.ev[data-style='seismic']:not([data-stage='0']) .ev-info h2:after {
+  height:45%;width:31%;right:-32%;top:25%;transform:none;
+  clip-path:polygon(0 65%,30% 35%,45% 45%,65% 0,100% 10%,70% 55%,56% 44%,35% 90%);
+  background:var(--trim);
+}
+.ev[data-style='nightmare']:not([data-stage='0']) .ev-info h2:after {
+  top:34%;height:33%;right:-34%;width:24%;transform:none;
+  background:radial-gradient(ellipse at center,var(--ice) 0 9%,#110b20 12% 24%,var(--lit) 30% 45%,transparent 48%);
+}
+.ev:is([data-style='resonance'],[data-style='venom'],[data-style='seismic'],[data-style='nightmare']):not([data-stage='0']) .ev-map {
+  transition:filter .22s,transform .22s,background-color .22s;
+}
+.ev[data-style='resonance']:not([data-stage='0']) .ev-map:is(:hover,:focus-visible) .ev-seal {animation:ev-resonant-beat .65s ease-in-out}
+.ev[data-style='venom']:not([data-stage='0']) .ev-map:is(:hover,:focus-visible) .ev-land:after {animation:ev-toxic-rise .7s ease-out both}
+.ev[data-style='seismic']:not([data-stage='0']) .ev-map:active {animation:ev-seismic-tap .24s ease-out}
+.ev[data-style='nightmare']:not([data-stage='0']) .ev-map:is(:hover,:focus-visible) .ev-seal {animation:ev-nightmare-eye .6s ease-out}
+.ev[data-style='resonance']:is([data-stage='5'],[data-stage='6'],[data-stage='7'],[data-stage='8']) .ev-tabs button[aria-pressed='true']:after {
+  height:3px;background:repeating-linear-gradient(90deg,var(--primary) 0 5px,transparent 5px 8px,var(--secondary) 8px 13px,transparent 13px 15px);background-size:120px 100%;animation:ev-resonance-travel 2.8s linear infinite;
+}
+.ev[data-style='venom']:is([data-stage='5'],[data-stage='6'],[data-stage='7'],[data-stage='8']) .ev-tabs button[aria-pressed='true']:after {
+  background:linear-gradient(90deg,transparent,var(--lit),var(--ice),var(--lit),transparent);background-size:220% 100%;animation:ev-edge-pass 5s linear infinite;
+}
+.ev[data-style='seismic']:is([data-stage='5'],[data-stage='6'],[data-stage='7'],[data-stage='8']) .ev-tabs button[aria-pressed='true']:after {
+  height:4px;clip-path:polygon(0 60%,15% 40%,24% 70%,35% 0,45% 75%,61% 30%,76% 75%,90% 25%,100% 60%,100% 100%,0 100%);background:var(--trim);animation:ev-seismic-pulse 3s ease-in-out infinite;
+}
+.ev[data-style='nightmare']:is([data-stage='5'],[data-stage='6'],[data-stage='7'],[data-stage='8']) .ev-tabs button[aria-pressed='true']:after {
+  background:linear-gradient(90deg,transparent,var(--lit) 25%,var(--ice) 49%,var(--lit) 75%,transparent);animation:ev-seismic-pulse 3.8s ease-in-out infinite;
+}
+@keyframes ev-resonance-travel {to{background-position:120px 0}}
+@keyframes ev-resonant-beat {40%{scale:1.16;filter:brightness(1.7)}}
+@keyframes ev-toxic-rise {from{opacity:.3}to{opacity:.8}}
+@keyframes ev-seismic-tap {35%{translate:0 2px;filter:brightness(1.6)}}
+@keyframes ev-nightmare-eye {45%{filter:drop-shadow(0 0 8px var(--trim)) brightness(1.6)}}
+@keyframes ev-seismic-pulse {0%,100%{opacity:.6}50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){
+  .ev:is([data-style='resonance'],[data-style='venom'],[data-style='seismic'],[data-style='nightmare']) *,.ev:is([data-style='resonance'],[data-style='venom'],[data-style='seismic'],[data-style='nightmare']) *::after{animation:none!important;transition:none!important}
+}
+main[data-still='true'] .ev:is([data-style='resonance'],[data-style='venom'],[data-style='seismic'],[data-style='nightmare']) *::after {animation:none!important;transition:none!important}
