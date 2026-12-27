@@ -1,3 +1,4 @@
+import { contours, tracePlate } from './plaque.js'
 import vertex from './field.vert?raw'
 import fragment from './field.frag?raw'
 import blitVert from './blit.vert?raw'
@@ -46,7 +47,24 @@ class GLPainter {
     if (!gl) throw new Error('WebGL 2 unavailable')
     this.gl = gl
     this.effect = link(gl, vertex, fragment, ['tier', 'time', 'aspect', 'rise', 'cursor', 'focus', 'detail'])
-    this.blit = link(gl, blitVert, blitFrag, ['viewport', 'field'])
+    this.blit = link(gl, blitVert, blitFrag, ['viewport', 'field', 'masks', 'maskRow'])
+    // One small alpha atlas for all mastery silhouettes, built once per context.
+    const atlas = document.createElement('canvas')
+    atlas.width = 224
+    atlas.height = 92 * contours.length
+    const pen = atlas.getContext('2d')
+    for (let tier = 0; tier < contours.length; tier++) {
+      pen.fill(tracePlate(tier, 224, 92))
+      pen.translate(0, 92)
+    }
+    this.masks = gl.createTexture()
+    gl.activeTexture(gl.TEXTURE1)
+    gl.bindTexture(gl.TEXTURE_2D, this.masks)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR)
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE)
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlas)
+    gl.activeTexture(gl.TEXTURE0)
     this.targets = new Map()
     this.vao = gl.createVertexArray()
     gl.bindVertexArray(this.vao)
@@ -117,9 +135,11 @@ class GLPainter {
     gl.useProgram(b.prog)
     gl.uniform2f(b.viewport, frame.width, frame.height)
     gl.uniform1i(b.field, 0)
+    gl.uniform1i(b.masks, 1)
     gl.bindVertexArray(this.vao)
     gl.bindBuffer(gl.ARRAY_BUFFER, this.buffer)
     for (const g of groups.values()) {
+      gl.uniform2f(b.maskRow, g.kind === 'plate' ? g.tier : -1, contours.length)
       gl.bindTexture(gl.TEXTURE_2D, g.texture)
       gl.bufferData(gl.ARRAY_BUFFER, g.buffer.subarray(0, g.count * 12), gl.STREAM_DRAW)
       gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, g.count)
@@ -132,6 +152,7 @@ class GLPainter {
       gl.deleteTexture(texture)
       gl.deleteFramebuffer(fbo)
     }
+    gl.deleteTexture(this.masks)
     gl.deleteProgram(this.effect.prog)
     gl.deleteProgram(this.blit.prog)
     gl.deleteBuffer(this.buffer)
@@ -175,7 +196,7 @@ class StripPainter {
     el.append(movie)
     movie.play().catch(() => {})
   }
-  sprite(key, w, h, r, img, phase, flip, hover, gain) {
+  sprite(key, w, h, r, plate, img, phase, flip, hover, gain) {
     let sheet = this.pool[key]
     if (!sheet) {
       const canvas = document.createElement('canvas')
@@ -183,13 +204,17 @@ class StripPainter {
       this.pool[key] = sheet
     }
     const { canvas, pen } = sheet
-    if (canvas.width !== w || canvas.height !== h || sheet.radius !== r) {
+    if (canvas.width !== w || canvas.height !== h || sheet.radius !== r || sheet.plate !== plate) {
       sheet.radius = r
+      sheet.plate = plate
       canvas.width = w
       canvas.height = h
-      pen.beginPath()
-      pen.roundRect(0, 0, w, h, r)
-      pen.clip()
+      if (plate >= 0) pen.clip(tracePlate(plate, w, h))
+      else {
+        pen.beginPath()
+        pen.roundRect(0, 0, w, h, r)
+        pen.clip()
+      }
     }
     const k = Math.floor(phase)
     const next = (k + 1) % 72
@@ -244,10 +269,11 @@ class StripPainter {
           h = Math.round(b[i + 3] * ratio)
         const r = b[i + 8] * ratio
         const hover = Math.round(b[i + 10] * 10) / 10
-        const key = [g.tier, w, h, r, b[i + 9], hover, b[i + 11]].join('/')
+        const plate = g.kind === 'plate' ? g.tier : -1
+        const key = [plate, g.tier, w, h, r, b[i + 9], hover, b[i + 11]].join('/')
         let sprite = cache.get(key)
         if (!sprite) {
-          sprite = this.sprite(poolIndex++, w, h, r, img, phase, b[i + 11], hover, b[i + 9])
+          sprite = this.sprite(poolIndex++, w, h, r, plate, img, phase, b[i + 11], hover, b[i + 9])
           cache.set(key, sprite)
         }
         const left = Math.round(w * b[i + 4]),
@@ -506,7 +532,7 @@ class Engine {
     for (const e of this.active) {
       const { x, y, w, h, clip } = e.rect
       const aspect = Math.max(0.25, Math.round(w / h * 16) / 16)
-      const key = e.kind === 'stage' ? 'stage:'+e.tier+':'+aspect : e.tier + ':' + aspect
+      const key = e.kind + ':' + e.tier + ':' + aspect
       let g = this.groups.get(key)
       if (!g) {
         if (!this.batch.has(key)) this.batch.set(key, { buffer: new Float32Array(512 * 12) })

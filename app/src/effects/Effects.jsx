@@ -41,6 +41,7 @@ export function Film({ tier, kind = 'tile', scope = 'page', gain = 0.78, radius 
       className={'film film-' + tier}
       style={{
         '--alpha': gain,
+        ...(kind === 'plate' && { mask: plaques[tier]['--cut'] + ' center/100% 100% no-repeat' }),
         '--surface': tier > 1 ? 'url(./vfx/' + tier + '.webp)' : 'none',
         borderRadius: radius,
       }}
@@ -94,10 +95,10 @@ export function RatingFace({ level, flip = false, agent }) {
   const signature = level === 8 && SIGNATURES[agent]
   return (
     <>
-      <Film tier={level} gain={level === 8 ? .92 : .78} mirror={flip} radius={3} />
+      <Film tier={level} kind="plate" gain={level === 8 ? .92 : .78} mirror={flip} radius={0} />
       <span ref={rim} className="regalia" aria-hidden="true" style={plaques[level]}>
         {level >= 2 && <i className="charge" />}
-        {level >= 4 && <i className="gem" />}
+        {level >= 4 && <><i className="embers" /><i className="gem" /></>}
         {level === 8 && <i className="crest" style={{ '--core': signature?.primary || '#82eeff' }}>
           <Insignia style={signature?.style || 'standard'} />
         </i>}

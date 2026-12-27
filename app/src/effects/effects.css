@@ -911,9 +911,7 @@
   gap: 12px;
   border-radius: 7px;
 }
-.samples button[aria-pressed='true'] .rating {
-  box-shadow: 0 0 15px color-mix(in srgb, var(--hue) 38%, transparent);
-}
+.samples button[aria-pressed='true'] .regalia { filter: brightness(1.15) drop-shadow(0 0 4px var(--alloy)) }
 .samples button[aria-pressed='true'] .sample-name {
   color: var(--hue);
 }
@@ -951,12 +949,19 @@
   inset: -8.696% -3.571%;
   z-index: 2;
   pointer-events: none;
-  background:
-    var(--plate) center / 100% 100% no-repeat,
-    radial-gradient(ellipse 29% 56% at center, #05071bd6, transparent),
-    linear-gradient(180deg, #01072155, transparent 40%, #01031299) center / 92% 84% no-repeat;
+  background: var(--plate) center / 100% 100% no-repeat;
+  filter: var(--aura, none);
 }
-.lv-0 .regalia, .lv-1 .regalia { background: var(--plate) center / 100% 100% no-repeat }
+.rating { background: transparent }
+.rating .regalia::before {
+  content: '';
+  position: absolute;
+  inset: 7.407% 3.333%;
+  mask: var(--cut) center / 100% 100% no-repeat;
+  background: radial-gradient(ellipse 29% 56% at center, #05071bd6, transparent),
+    linear-gradient(180deg, #01072144, transparent 40%, #01031288);
+}
+.lv-0 .regalia::before, .lv-1 .regalia::before { display:none }
 .rating.lv-0 strong { color: #78859d }
 .rating strong { font-variant-numeric: tabular-nums; padding: 0 }
 .rating:is(.lv-4,.lv-5,.lv-6,.lv-7,.lv-8) strong { padding-bottom: 2px }
@@ -1012,14 +1017,56 @@
     radial-gradient(closest-side,white 30%,transparent) 73% 10% / 5px 5px;
   background-repeat:no-repeat;
 }
-.rating:is(.lv-6,.lv-7,.lv-8) { box-shadow:0 0 10px color-mix(in srgb,var(--hue) 22%,transparent) }
-.rating.lv-8 { --click-glow:#ffdf8b; box-shadow:0 0 12px #ffbd495e }
-.rating:is(:hover,:focus-visible) .regalia, .samples button:is(:hover,:focus-visible) .regalia {
-  filter: brightness(1.23) drop-shadow(0 0 3px var(--alloy));
+/* Alpha-based light follows the facets, including on highlighted rows. */
+.lv-4 { --aura:drop-shadow(0 0 3px #a560ff94); --drift:4.6s }
+.lv-5 { --aura:drop-shadow(0 0 3px #ff48b3a8); --drift:3.9s }
+.lv-6 { --aura:drop-shadow(0 0 4px #ff9a22ad); --drift:3.5s }
+.lv-7 { --aura:drop-shadow(0 0 4px #ff244ab8); --drift:2.9s }
+.rating.lv-8 { --click-glow:#ffdf8b; --aura:drop-shadow(0 0 2px #fff3bbad) drop-shadow(0 0 5px #ffb425a8); --drift:2.5s }
+.rating .embers {
+  position:absolute; inset:6% 3%; opacity:.75;
+  background:
+    radial-gradient(ellipse 22% 43% at 15% 50%,var(--alloy), transparent),
+    radial-gradient(ellipse 22% 43% at 85% 50%,var(--alloy), transparent);
+  mix-blend-mode:screen;
 }
-.rating:active .regalia { transform:scale(.94); filter:brightness(1.55) }
+.embers::before,.embers::after {
+  content:''; position:absolute; inset:0;
+  background:
+    radial-gradient(circle at 12% 56%, white .8px, transparent 1.6px),
+    radial-gradient(circle at 27% 31%, var(--glint) 1px, transparent 1.7px),
+    radial-gradient(circle at 78% 69%, white 1px, transparent 1.8px),
+    radial-gradient(circle at 90% 39%, var(--glint) 1px, transparent 1.6px);
+}
+.embers::after { scale:-1 1 }
+.rating:is(:hover,:focus-visible) .regalia, .samples button:is(:hover,:focus-visible) .regalia {
+  filter: brightness(1.24) drop-shadow(0 0 3px var(--glint)) drop-shadow(0 0 5px var(--alloy));
+}
+.rating:active .regalia { filter:brightness(1.55) drop-shadow(0 0 4px var(--alloy)) }
 @media (prefers-reduced-motion:no-preference) {
   main[data-still='false'] .regalia { transition:transform .14s,filter .22s }
+  main[data-still='false'] .rating:active .regalia { transform:scale(.97) }
+  main[data-still='false'] .embers { animation:plate-breathe var(--drift) ease-in-out infinite }
+  main[data-still='false'] .embers::before,
+  main[data-still='false'] .embers::after { animation:plate-rise var(--drift) ease-in-out infinite }
+  main[data-still='false'] .embers::after { animation-delay:calc(-.5 * var(--drift)) }
+  main[data-still='false'] .lv-7 .gem { animation:plate-heart 2.6s ease-out infinite }
+  main[data-still='false'] .lv-8 .crest { animation:plate-float 3s ease-in-out infinite }
+  main[data-still='false'] :is(td:nth-child(odd),.mobile-agent-row:nth-child(even)) .embers { animation-delay:-1.7s }
+  main[data-still='false'] :is(.rating,.samples button):is(:hover,:focus-visible) .embers {
+    animation:plate-flare 1.4s ease-in-out infinite;
+  }
+  main[data-still='false'] :is(.rating,.samples button):is(:hover,:focus-visible) .embers::before,
+  main[data-still='false'] :is(.rating,.samples button):is(:hover,:focus-visible) .embers::after {
+    animation-name:var(--burst,plate-rise); animation-duration:1.35s;
+  }
+  .lv-4 { --burst:plate-converge }
+  .lv-5 { --burst:plate-petal }
+  .lv-6 { --burst:plate-sparks }
+  .lv-7 { --burst:plate-strike }
+  .lv-8 { --burst:plate-wings }
+  main[data-still='false'] :is(.rating,.samples button):is(:hover,:focus-visible) .charge { animation-duration:1.2s }
+  main[data-still='false'] .rating:is(:hover,:focus-visible) .gem { animation-duration:1.25s }
   main[data-still='false'] .charge { animation:plate-current 5s ease-in-out infinite }
   main[data-still='false'] .lv-3 .charge { animation:plate-lock 3.2s ease-in-out infinite }
   main[data-still='false'] .lv-4 .gem { animation:plate-float 3s ease-in-out infinite }
@@ -1027,13 +1074,13 @@
   main[data-still='false'] .lv-6 .gem { animation:plate-sun 2.8s ease-in-out infinite }
   main[data-still='false'] .lv-7 .charge { animation:plate-current 1.9s alternate infinite }
   main[data-still='false'] .lv-8 .charge { animation:plate-stars 3.6s ease-in-out infinite }
-  main[data-still='false'] :is(.lv-8,.rating:hover,.rating:focus-visible) .regalia::after {
+  main[data-still='false'] :is(.lv-8,.rating:hover,.rating:focus-visible,.samples button:hover) .regalia::after {
     content:''; position:absolute; inset:0;
     mask:var(--plate) center / 100% 100% no-repeat;
     background:linear-gradient(112deg,transparent 41%,#fff9cead 48%,#fff 50%,#b4fcffad 52%,transparent 59%) 100% 0/300% 100%;
     animation:plate-flash 5.2s ease-in-out infinite;
   }
-  main[data-still='false'] .rating:hover .regalia::after { animation-duration:2.2s }
+  main[data-still='false'] .rating:is(:hover,:focus-visible) .regalia::after { animation:plate-sweep 1.7s ease-out infinite }
   main[data-still='false'] :is(tr:nth-child(even),td:nth-child(odd)) .charge { animation-delay:-1.3s }
   main[data-still='false'] tr:nth-child(3n) .gem { animation-delay:-1s }
 }
@@ -1045,3 +1092,14 @@
 @keyframes plate-stars { 0%,100%{opacity:.4;transform:translateY(3px)} 45%{opacity:1;transform:translateY(-3px)} }
 @keyframes plate-flash { 0%{background-position:100% 0} 47%,100%{background-position:0 0} }
 .test-grid .regalia :is(.gem,.crest) { display:none }
+
+@keyframes plate-breathe { 0%,100%{opacity:.34} 50%{opacity:.89} }
+@keyframes plate-rise { 0%{opacity:0;transform:translateY(9px)} 44%{opacity:1} 100%{opacity:0;transform:translateY(-10px)} }
+@keyframes plate-heart { 15%,38%{filter:brightness(1.85)} 0%,26%,60%,100%{filter:brightness(1)} }
+@keyframes plate-flare { 0%,100%{opacity:.72} 35%{opacity:1} }
+@keyframes plate-converge { 0%{transform:scaleX(1.1);opacity:0} 35%{opacity:1} 100%{transform:scaleX(.58);opacity:0} }
+@keyframes plate-petal { 0%,100%{transform:rotate(-8deg) scale(.8)} 50%{transform:rotate(8deg) scale(1.04)} }
+@keyframes plate-sparks { 0%{opacity:0;transform:translateY(10px) scaleX(.77)} 30%{opacity:1} 100%{opacity:0;transform:translateY(-12px) scaleX(1.1)} }
+@keyframes plate-strike { 0%,55%,100%{opacity:0} 5%{transform:translate(-9%,6px) skewX(-24deg)} 20%{opacity:1;transform:translate(0) scaleY(1.4)} 50%{transform:translate(8%,-6px)} }
+@keyframes plate-wings { 0%{opacity:0;transform:scale(.48,.65) translateY(8px)} 40%{opacity:1} 100%{opacity:0;transform:scale(1.18,1.3) translateY(-5px)} }
+@keyframes plate-sweep { 0%{background-position:100% 0} 60%,100%{background-position:0 0} }

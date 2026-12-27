@@ -27,17 +27,33 @@ function frame([edge, facets, seam], n) {
   const [base, mid, light] = tiers[n]
   const metal = n === 7 ? ['#fff','#8492aa','#34405a','#eafaff','#8290ae','#fff']
     : ['#fff',light,base,mid,light,base]
-  const half = `<path d="${edge} V50H4V4H60Z" fill="#12151f"/>
-    <path d="${edge}" stroke="${mid}" fill="none" stroke-width="1.25"/>
-    ${facets ? `<path d="${facets}" fill="url(#alloy)" stroke="#090e20" stroke-width="1.2"/>
+  const half = `<path d="${edge}" stroke="${mid}" fill="none" stroke-width="1.25"/>
+    ${facets ? `<path d="${facets}" fill="url(#alloy)" stroke="${base}" stroke-width=".65"/>
       <path d="${seam}" stroke="${n===7?'#ff4663':light}" stroke-width="1.25" fill="none"/>` : ''}`
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="120" height="54" viewBox="0 0 120 54" preserveAspectRatio="none">
     <defs><linearGradient id="alloy" x2="22%" y2="100%">${metal.map((c,i)=>`<stop offset="${i/5}" stop-color="${c}"/>`).join('')}</linearGradient></defs>
     ${half}<g transform="translate(120 0) scale(-1 1)">${half}</g></svg>`
   return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
 }
+// The film covers x=4..116, y=4..50 in the frame. Use the same path for
+// CSS, the shared WebGL surface and the software sprite cache.
+export const contours = designs.map(([edge]) => edge + 'Z')
+function mask(edge) {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="4 4 112 46" preserveAspectRatio="none">
+    <path d="${edge}"/><path transform="translate(120 0) scale(-1 1)" d="${edge}"/></svg>`
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
+}
+export function tracePlate(tier, w, h) {
+  const half = new Path2D(contours[tier])
+  const path = new Path2D()
+  const sx = w / 112, sy = h / 46
+  path.addPath(half, new DOMMatrix([sx,0,0,sy,-4*sx,-4*sy]))
+  path.addPath(half, new DOMMatrix([-sx,0,0,sy,116*sx,-4*sy]))
+  return path
+}
 export const plaques = designs.map((design, level) => ({
   '--plate': frame(design, level),
+  '--cut': mask(contours[level]),
   '--alloy': tiers[level][1],
   '--glint': tiers[level][2],
 }))

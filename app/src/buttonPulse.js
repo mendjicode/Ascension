@@ -17,7 +17,14 @@ export function installButtonPulse(quiet = false) {
       + '0 0 '+blur+'px '+spread+'px color-mix(in srgb, '+tone+' '+opacity+'%, transparent), '
       + 'inset 0 0 0 1px color-mix(in srgb, '+tone+' '+line+'%, transparent)'
     // Preserve the normal shadow and use a soft double pulse fading to zero.
-    const animation = button.animate([
+    const rim = button.querySelector?.('.regalia')
+    const animation = rim ? rim.animate([
+      { offset: 0 },
+      { filter: 'brightness(1.7) drop-shadow(0 0 6px '+tone+')', offset: .19 },
+      { filter: 'brightness(1.1) drop-shadow(0 0 3px '+tone+')', offset: .43 },
+      { filter: 'brightness(1.4) drop-shadow(0 0 5px '+tone+')', offset: .61 },
+      { offset: 1 },
+    ], { duration: 680, easing: 'ease-out' }) : button.animate([
       {boxShadow:glow(0,0,0,0), offset:0},
       {boxShadow:glow(2,14,68,85), offset:.19},
       {boxShadow:glow(3,19,24,32), offset:.43},
