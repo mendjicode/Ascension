@@ -2,7 +2,7 @@ import React,{useEffect,useState} from 'react'
 import {ArrowLeft,ArrowUpRight,Check,Cloud,Copy,Eye,Globe,Lock,LogIn,ShieldCheck,UserCircle,Link2,Settings2} from 'lucide-react'
 import {ProfileAvatar,AvatarEditor} from './ProfileAvatar.jsx'
 import {emptyCommunity,cleanProfile} from './community.js'
-import {statistics,AGENTS,ACTIVE} from './data.js'
+import {statistics,AGENTS,ACTIVE,LEVELS,COLORS} from './data.js'
 import {mainsOf,achievementCount} from './achievements.js'
 import {passwordIssue} from './profileLogic.js'
 import {api} from './cloud.js'
@@ -13,9 +13,15 @@ const agents=AGENTS.map(a=>a.name)
 const Field=({label,children})=><label className="community-field"><span>{label}</span>{children}</label>
 const linkFor=id=>location.origin+location.pathname+'#player/'+id
 function Stats({stats,lineups}){return <div className="profile-stats"><div><b>{stats?.percent??0}%</b><span>Мастерство</span></div><div><b>{stats?.achievements??0}</b><span>Достижения</span></div><div><b>{lineups??0}</b><span>Публикации</span></div></div>}
+function ProfileMatrix({scores={}}){
+ return <article className="panel community-detail profile-matrix">
+  <div className="profile-matrix-heading"><div><h3>Матрица мастерства</h3><p>Уровни по агентам на активных картах</p></div><span>{Object.keys(scores).length} оценок</span></div>
+  <div className="profile-matrix-scroll"><table><thead><tr><th>Агент</th>{ACTIVE.map(map=><th key={map}>{map}</th>)}</tr></thead><tbody>{AGENTS.map(agent=><tr key={agent.name}><th scope="row">{agent.name}</th>{ACTIVE.map(map=>{const level=scores[agent.name+'|'+map]||0;return <td key={map}><span title={LEVELS[level]} aria-label={agent.name+', '+map+': '+LEVELS[level]} style={{'--matrix-level':COLORS[level]}} data-level={level}>{level||'·'}</span></td>})}</tr>)}</tbody></table></div>
+ </article>
+}
 function ProfileCard({info,remote,preview=false}){
  const p=info.profile||{},mains=info.mains||[],lineups=info.lineups||[],collections=info.collections||[]
- return <><article className="panel profile-hero profile-public-card"><div className="profile-hero-main"><ProfileAvatar value={p.avatar} remote={remote} name={p.nickname||'Игрок'}/><div className="profile-hero-text"><div className="profile-eyebrow"><Globe size={13}/> Публичный профиль</div><h2>{p.nickname||'Игрок Ascension'}</h2>{p.riotId&&<div className="riot-label"><Link2 size={15}/><span>{p.riotId}</span><small>Не подтверждён</small></div>}{p.bio&&<p className="profile-bio">{p.bio}</p>}{info.createdAt&&<small>В Ascension с {new Date(info.createdAt).toLocaleDateString('ru-RU')}</small>}</div></div><Stats stats={info.stats} lineups={lineups.length}/><div className="profile-mains"><h3>Основные агенты</h3><div>{mains.map(a=><span key={a}><img src={'./agents/'+a.toLowerCase().replace('/','')+'.png'} alt=""/>{a}</span>)}</div></div></article><RankCard rank={rankMatches(info.rank,p.riotId)?info.rank:null}/>{collections.map(c=><article className="panel community-detail" key={c.id}><h3>{c.title}</h3>{c.items.map(x=>{const l=lineups.find(y=>y.localId===x);return l?<a key={x} href={preview?undefined:'#workshop/'+l.publicId}>{l.title}</a>:null})}</article>)}{lineups.length>0&&<article className="panel community-detail"><h3>Публичные раскидки</h3>{lineups.map(l=><a key={l.publicId} href={preview?undefined:'#workshop/'+l.publicId}>{l.title}</a>)}</article>}</>
+ return <><article className="panel profile-hero profile-public-card"><div className="profile-hero-main"><ProfileAvatar value={p.avatar} remote={remote} name={p.nickname||'Игрок'}/><div className="profile-hero-text"><div className="profile-eyebrow"><Globe size={13}/> Публичный профиль</div><h2>{p.nickname||'Игрок Ascension'}</h2>{p.riotId&&<div className="riot-label"><Link2 size={15}/><span>{p.riotId}</span><small>Не подтверждён</small></div>}{p.bio&&<p className="profile-bio">{p.bio}</p>}{info.createdAt&&<small>В Ascension с {new Date(info.createdAt).toLocaleDateString('ru-RU')}</small>}</div></div><Stats stats={info.stats} lineups={lineups.length}/><div className="profile-mains"><h3>Основные агенты</h3><div>{mains.map(a=><span key={a}><img src={'./agents/'+a.toLowerCase().replace('/','')+'.png'} alt=""/>{a}</span>)}</div></div></article><ProfileMatrix scores={info.scores}/><RankCard rank={rankMatches(info.rank,p.riotId)?info.rank:null}/>{collections.map(c=><article className="panel community-detail" key={c.id}><h3>{c.title}</h3>{c.items.map(x=>{const l=lineups.find(y=>y.localId===x);return l?<a key={x} href={preview?undefined:'#workshop/'+l.publicId}>{l.title}</a>:null})}</article>)}{lineups.length>0&&<article className="panel community-detail"><h3>Публичные раскидки</h3>{lineups.map(l=><a key={l.publicId} href={preview?undefined:'#workshop/'+l.publicId}>{l.title}</a>)}</article>}</>
 }
 function PasswordPanel({id}){
  const [current,setCurrent]=useState(''),[next,setNext]=useState(''),[repeat,setRepeat]=useState(''),[show,setShow]=useState(false),[busy,setBusy]=useState(false),[message,setMessage]=useState(''),[bad,setBad]=useState(false)
