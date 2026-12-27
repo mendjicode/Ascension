@@ -430,17 +430,17 @@ aside .sidebar-account>.sidebar-avatar{width:34px;box-shadow:none;border-width:1
 .profile-matrix-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
 .profile-matrix-heading h3{margin:0 0 4px}
 .profile-matrix-heading p,.profile-matrix-heading>span{margin:0;color:#9da8be;font-size:12px}
-.profile-matrix-scroll{overflow:auto;max-width:100%;overscroll-behavior-x:contain;display:flex;justify-content:center}
-.profile-matrix table{border-collapse:separate;border-spacing:3px;width:100%;min-width:720px;table-layout:fixed;margin-inline:auto;font-size:11px}
-.profile-matrix thead th:first-child{width:150px}
-.profile-matrix tbody th{width:150px}
+.profile-matrix-scroll{display:block;width:100%;max-width:100%;overflow-x:auto;overscroll-behavior-x:contain}
+.profile-matrix table{border-collapse:separate;border-spacing:5px 3px;width:100%;min-width:720px;table-layout:fixed;margin:0;font-size:11px}
+.profile-matrix thead th:first-child,.profile-matrix tbody th{width:150px}
 .profile-matrix th{font-weight:600;color:#b9c3d8;white-space:nowrap}
-.profile-matrix thead th{padding:5px 7px;text-align:center;position:sticky;top:0;background:#151a29}
+.profile-matrix thead th{padding:7px 5px;text-align:center;position:sticky;top:0;background:#151a29}
 .profile-matrix thead th:first-child,.profile-matrix tbody th{text-align:left;position:sticky;left:0;background:#151a29;z-index:1;padding:5px 9px}
-.profile-matrix td{text-align:center;padding:2px}
-.profile-matrix td span{display:grid;place-items:center;width:27px;height:25px;border:1px solid color-mix(in srgb,var(--matrix-level) 42%,#343b50);border-radius:5px;background:color-mix(in srgb,var(--matrix-level) 13%,#141927);color:var(--matrix-level);font-weight:800}
-.profile-matrix td span[data-level="0"]{color:#697287;border-color:#343b50;background:#111522}
-@media(max-width:600px){.profile-matrix table{font-size:10px}.profile-matrix td span{width:24px;height:23px}.profile-matrix-heading{align-items:flex-start;flex-direction:column}}
+.profile-matrix td{text-align:center;padding:3px 2px}
+.profile-matrix td span{display:grid;place-items:center;width:36px;height:30px;margin:0 auto;border:1px solid color-mix(in srgb,var(--matrix-level) 48%,#343b50);border-radius:7px;background:color-mix(in srgb,var(--matrix-level) 14%,#141927);color:var(--matrix-level);font-weight:800;box-shadow:inset 0 1px #ffffff0a}
+.profile-matrix td span[data-level="0"]{color:#697287;border-color:#343b50;background:#111522;box-shadow:none}
+@media(min-width:1100px){.profile-matrix table{min-width:0}.profile-matrix td span{width:40px;height:32px}}
+@media(max-width:600px){.profile-matrix table{font-size:10px}.profile-matrix td span{width:30px;height:27px}.profile-matrix-heading{align-items:flex-start;flex-direction:column}}
 
 
 /* Public profile: compact, linked lineup rows and a stable sign-in layout. */
