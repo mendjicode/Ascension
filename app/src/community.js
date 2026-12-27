@@ -1,10 +1,11 @@
 import { AGENTS, MAPS } from './data.js'
+import {cleanRiotId} from './profileLogic.js'
 export const MAX_IMAGE = 3 * 1024 * 1024
 export const MAX_VIDEO = 15 * 1024 * 1024
 export const MEDIA_TYPES = ['image/jpeg','image/png','image/webp','video/mp4','video/webm']
 export const SIDES = ['Attack','Defense']
 export const DIFFICULTIES = ['Легко','Средне','Сложно']
-export const emptyCommunity = () => ({notes:[],lineups:[],collections:[],profile:{nickname:'',bio:'',public:false,avatar:null}})
+export const emptyCommunity = () => ({notes:[],lineups:[],collections:[],profile:{nickname:'',bio:'',public:true,avatar:null,riotId:''}})
 export const uid = () => crypto.randomUUID()
 export const now = () => new Date().toISOString()
 const names = () => AGENTS.map(a=>a.name)
@@ -38,7 +39,7 @@ export function cleanLineup(v){
 export function cleanProfile(v={}){
  const avatar=v.avatar?cleanMedia(v.avatar):null
  if(avatar&&!avatar.type.startsWith('image/'))throw Error('Аватар должен быть изображением')
- return {nickname:cleanText(v.nickname??'',40,'ник'),bio:cleanText(v.bio??'',400,'описание'),public:v.public===true,avatar}
+ return {nickname:cleanText(v.nickname??'',40,'ник'),bio:cleanText(v.bio??'',400,'описание'),public:v.public===undefined?true:v.public===true,avatar,riotId:cleanRiotId(v.riotId)}
 }
 export function cleanCommunity(v){
  if(!v||typeof v!=='object')throw Error('Неверные данные сообщества')

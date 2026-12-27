@@ -27,6 +27,7 @@ const png=Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42
 const m={id:'pic',type:'image/png',size:png.length,name:'pic.png'}
 const l={id:'lineup',title:'Smoke Bind',agent:'Omen',map:'Bind',side:'Attack',site:'A Main',ability:'Smoke',description:'Description',steps:'Step one',difficulty:'Средне',tags:['test'],createdAt:now,updatedAt:now,media:[m]}
 const privateData=migrateCommunity({version:2,scores:{'Omen|Bind':2},notes:{'Omen|Bind':'PRIVATE'},history:[]})
+privateData.community.profile.public=false
 const prefs={quality:1,quiet:false,monitor:false}
 test('authorization, local/cloud revision conflict, media ownership, workshop and private profiles',async()=>{
  assert.equal((await req('snapshot')).status,401)

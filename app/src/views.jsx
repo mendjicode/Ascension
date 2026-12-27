@@ -1,3 +1,4 @@
+import {ProfileAvatar} from './ProfileAvatar.jsx'
 import { AgentShowcase } from './showcase/AgentShowcase.jsx'
 import { mapSplash } from './mapArt.js'
 import React, { useState, useEffect } from 'react'
@@ -90,7 +91,7 @@ export function Sidebar({ page, agent, data, maps, settings, problem, open, clos
             ASCENSION<small>VALORANT MASTERY</small>
           </div>
         </a>
-        <a className="sidebar-account" href="#profile" onClick={close} aria-current={page==="profile"?"page":undefined}><span><b>{user?(data.community?.profile?.nickname||user.nickname||"Профиль"):"Гость"}</b><small>{user?"Мой аккаунт":"Локальный режим"}</small></span><ChevronRight size={16}/></a>
+        <a className="sidebar-account" href="#profile" onClick={close} aria-current={page==="profile"?"page":undefined}>{user&&<ProfileAvatar value={data.community?.profile?.avatar} className="sidebar-avatar" name={data.community?.profile?.nickname}/>}<span><b>{user?(data.community?.profile?.nickname||user.nickname||"Профиль"):"Гость"}</b><small>{user?"Мой аккаунт":"Локальный режим"}</small></span><ChevronRight size={16}/></a>
         <nav aria-label="Разделы">
           {NAV.filter(([id])=>id!=='profile').map(([id, text, Icon]) => (
             <a
