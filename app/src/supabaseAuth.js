@@ -1,50 +1,42 @@
 import { useCallback, useEffect, useState } from 'react'
 import { requireSupabase, supabase, supabaseConfigured } from './supabase.js'
 
-/** Isolated Supabase Auth adapter; legacy Cloudflare auth stays active until cutover. */
 export function useSupabaseAuth() {
-  const [session, setSession] = useState(null)
-  const [status, setStatus] = useState(supabaseConfigured ? 'checking' : 'unconfigured')
-  const [error, setError] = useState('')
-
-  useEffect(() => {
-    if (!supabase) return
-    let alive = true
-    supabase.auth.getSession().then(({ data, error: authError }) => {
-      if (!alive) return
-      if (authError) { setError(authError.message); setStatus('error') }
-      else { setSession(data.session); setStatus(data.session ? 'authenticated' : 'guest') }
-    })
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!alive) return
-      setSession(nextSession)
-      setStatus(nextSession ? 'authenticated' : 'guest')
-      setError('')
-    })
-    return () => { alive = false; listener.subscription.unsubscribe() }
-  }, [])
-
-  const signInWithEmail = useCallback(async (email, redirectTo = window.location.origin) => {
+  const [session,setSession]=useState(null)
+  const [status,setStatus]=useState(supabaseConfigured?'checking':'unconfigured')
+  const [error,setError]=useState('')
+  useEffect(()=>{
+    let alive=true
+    const init=async()=>{
+      try {
+        const params=new URLSearchParams(location.search)
+        const code=params.get('code')
+        if(code && supabaseConfigured){
+          const next=await requireSupabase().exchangeCode(code)
+          history.replaceState({},'',location.pathname+location.hash)
+          if(alive){setSession(next);setStatus('authenticated')}
+          return
+        }
+        const current=await requireSupabase().getSession()
+        if(alive){setSession(current);setStatus(current?'authenticated':'guest')}
+      } catch(e){if(alive){setError(e.message);setStatus('error')}}
+    }
+    if(supabaseConfigured)init()
+    return()=>{alive=false}
+  },[])
+  const signInWithEmail=useCallback(async(email,redirectTo=location.origin)=>{
     setError('')
-    const { error: authError } = await requireSupabase().auth.signInWithOtp({
-      email: String(email).trim(), options: { emailRedirectTo: redirectTo },
-    })
-    if (authError) { setError(authError.message); throw authError }
-    return true
-  }, [])
-
-  const signInWithGoogle = useCallback(async (redirectTo = window.location.origin) => {
+    try{await requireSupabase().signInWithOtp(email,redirectTo);return true}
+    catch(e){setError(e.message);throw e}
+  },[])
+  const signInWithGoogle=useCallback(async(redirectTo=location.origin)=>{
     setError('')
-    const { error: authError } = await requireSupabase().auth.signInWithOAuth({
-      provider: 'google', options: { redirectTo },
-    })
-    if (authError) { setError(authError.message); throw authError }
-  }, [])
-
-  const signOut = useCallback(async () => {
-    const { error: authError } = await requireSupabase().auth.signOut()
-    if (authError) { setError(authError.message); throw authError }
-  }, [])
-
-  return { session, user: session?.user ?? null, status, error, configured: supabaseConfigured, signInWithEmail, signInWithGoogle, signOut }
+    try{return await requireSupabase().signInWithGoogle(redirectTo)}
+    catch(e){setError(e.message);throw e}
+  },[])
+  const signOut=useCallback(async()=>{
+    try{await requireSupabase().signOut();setSession(null);setStatus('guest')}
+    catch(e){setError(e.message);throw e}
+  },[])
+  return {session,user:session?.user??null,status,error,configured:supabaseConfigured,signInWithEmail,signInWithGoogle,signOut}
 }
