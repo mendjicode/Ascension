@@ -81,6 +81,12 @@ function Artwork({ profile, stage, prefs, blocked }) {
           loading="lazy"
           className={profile.art ? 'ev-art' : 'ev-portrait'}
           style={{ filter: 'saturate(' + saturation + ') brightness(' + brightness + ')' }}
+          onError={(event) => {
+            if (event.currentTarget.dataset.fallback !== 'true') {
+              event.currentTarget.dataset.fallback = 'true'
+              event.currentTarget.src = profile.portrait
+            }
+          }}
         />
         {stage > 0 && <canvas ref={surface} className="ev-energy" />}
       </div>
