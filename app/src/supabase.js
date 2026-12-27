@@ -65,14 +65,11 @@ export const supabase = {
   async saveSnapshot(revision,snapshot) {
     const session=await this.getSession()
     if(!session?.access_token) throw new Error('Войди в аккаунт')
-    const row={user_id:session.user.id,revision:revision+1,snapshot,updated_at:new Date().toISOString()}
-    const response=await fetch(url+'/rest/v1/snapshots?on_conflict=user_id',{
-      method:'POST',
-      headers:{apikey:key,Authorization:'Bearer '+session.access_token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=representation'},
-      body:JSON.stringify(row),
+    const result=await request('/rest/v1/rpc/save_snapshot',{
+      method:'POST',token:session.access_token,
+      body:{p_expected_revision:revision,p_snapshot:snapshot},
     })
-    if(!response.ok) throw new Error('Не удалось сохранить облачную копию ('+response.status+')')
-    return (await response.json())[0]
+    return Array.isArray(result)?result[0]:result
   },
   async getProfile() {
     const session=await this.getSession()
