@@ -69,7 +69,7 @@
 .welcome-foot{font-size:11px;color:#77819b;text-align:center;margin:0}
 @media(max-width:480px){.welcome-screen{padding:14px}.welcome-card{padding:23px 18px;border-radius:13px}}
 
-aside .sidebar-account{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;margin-bottom:8px;border:1px solid #66538f;border-radius:8px;background:linear-gradient(120deg,#29213e,#191b2a);color:#e6ddff;text-decoration:none}.sidebar-account span{display:grid;gap:4px;min-width:0}.sidebar-account b{overflow:hidden;text-overflow:ellipsis}.sidebar-account small{font-size:11px;color:#a89bc6}.sidebar-account:hover,.sidebar-account[aria-current=page]{border-color:#b9a2ff;box-shadow:0 0 16px #9570ff30}.guest-account{max-width:560px}.welcome-screen{background:linear-gradient(90deg,#090b15f5 0%,#101021d9 42%,#100c2280 100%),url('../public/showcase/omen8.webp') center right/cover no-repeat;justify-items:start;padding-inline:clamp(20px,8vw,150px)}.welcome-card{background:linear-gradient(145deg,#171b2aeb,#10131fe8);backdrop-filter:blur(16px);border-color:#7963a877;box-shadow:0 28px 100px #000b,0 0 60px #7963a81a}@media(max-width:767px){.welcome-screen{justify-items:center;padding:18px;background-position:center,65% center}.welcome-card{margin:auto}}
+aside .sidebar-account{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;margin-bottom:8px;border:1px solid #66538f;border-radius:8px;background:linear-gradient(120deg,#29213e,#191b2a);color:#e6ddff;text-decoration:none}.sidebar-account span{display:grid;gap:4px;min-width:0}.sidebar-account b{overflow:hidden;text-overflow:ellipsis}.sidebar-account small{font-size:11px;color:#a89bc6}.sidebar-account:hover,.sidebar-account[aria-current=page]{border-color:#b9a2ff;box-shadow:0 0 16px #9570ff30}.guest-account{max-width:560px}.welcome-screen{background:linear-gradient(90deg,#090b15f5 0%,#101021d9 42%,#100c2280 100%),url('/showcase/omen8.webp') center right/cover no-repeat;justify-items:start;padding-inline:clamp(20px,8vw,150px)}.welcome-card{background:linear-gradient(145deg,#171b2aeb,#10131fe8);backdrop-filter:blur(16px);border-color:#7963a877;box-shadow:0 28px 100px #000b,0 0 60px #7963a81a}@media(max-width:767px){.welcome-screen{justify-items:center;padding:18px;background-position:center,65% center}.welcome-card{margin:auto}}
 
 /* Consistent interaction feedback on desktop and touch screens. */
 @media (prefers-reduced-motion: no-preference) {
@@ -467,7 +467,7 @@ main.welcome-screen{
  padding:clamp(14px,3vh,28px) clamp(24px,6vw,112px);
  grid-template-columns:minmax(0,440px) 1fr;grid-template-rows:minmax(0,1fr);align-items:center;justify-items:start;
  overflow:hidden;
- background:linear-gradient(90deg,#090b15e8 0%,#1010218c 36%,#100c221a 75%),url('../public/showcase/omen8.webp') center right/cover no-repeat;
+ background:linear-gradient(90deg,#090b15e8 0%,#1010218c 36%,#100c221a 75%),url('/showcase/omen8.webp') center right/cover no-repeat;
 }
 html:has(main.welcome-screen),body:has(main.welcome-screen){overflow:hidden}
 .welcome-card{
@@ -512,3 +512,6 @@ html:has(main.welcome-screen),body:has(main.welcome-screen){overflow:hidden}
 .workshop-author{display:flex;align-items:center;gap:6px;color:#aeb8d0;font-size:13px;min-width:0;overflow-wrap:anywhere}
 .workshop-author>svg{flex:none;color:#a99ce0}
 .workshop-published-link{font-size:12px;align-self:flex-start;padding:5px 0}
+
+
+.account-identity{display:inline-flex;align-items:center;gap:.45em;flex-wrap:wrap;max-width:100%}.account-role-badge{font:600 10px/1.3 var(--font-mono,monospace);letter-spacing:.045em;text-transform:uppercase;border:1px solid currentColor;border-radius:4px;padding:2px 6px;color:#a6aebd;white-space:nowrap}.account-role-owner .account-name{color:#ff4655;font-weight:800;text-shadow:0 0 12px #ff46554d}.account-role-owner .account-role-badge{color:#ff4655}.account-role-moderator .account-role-badge{color:#71c5ff}.account-role-subscriber .account-role-badge{color:#e4c17b}.moderation-panel{grid-column:1/-1;min-width:0}.moderation-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}.moderation-tabs .btn[aria-pressed=true]{border-color:#ff4655;color:#ff4655}.moderation-results{display:grid;gap:8px;margin:12px 0;max-height:680px;overflow:auto}.moderation-item{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border:1px solid #ffffff20;border-radius:8px;overflow-wrap:anywhere}.moderation-item small{opacity:.75}.moderation-panel .community-inline input{min-width:0;flex:1}
