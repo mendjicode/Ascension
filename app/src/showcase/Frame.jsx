@@ -1,7 +1,7 @@
 import React, { useId } from 'react'
-import { Eye, Zap, Triangle, Diamond, Eclipse, Scan, Shield, Crosshair, Sparkles, Target, Feather, Waves } from 'lucide-react'
+import { Eye, Zap, Triangle, Diamond, Eclipse, Scan, Shield, Crosshair, Sparkles, Target, Feather, Waves, Users, Leaf, Radar } from 'lucide-react'
 
-const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond, cosmic: Sparkles, orbital: Target, rebirth: Feather, tide: Waves, resonance: Waves, venom: Shield, seismic: Zap, nightmare: Eye }
+const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond, cosmic: Sparkles, orbital: Target, rebirth: Feather, tide: Waves, resonance: Waves, venom: Shield, seismic: Zap, nightmare: Eye, gekko: Users, skye: Leaf, sova: Target, tejo: Radar }
 export const roles = { controller: Eclipse, initiator: Scan, sentinel: Shield, duelist: Crosshair }
 export function Insignia({ style }) {
   const Mark = marks[style] || Diamond
@@ -21,6 +21,10 @@ const blades = {
   seismic: 'M2 106L2 57 16 42 13 30 41 2H128L114 13 67 13 54 21 43 17 26 40 29 49 12 70Z',
   nightmare: 'M2 100Q6 48 24 31L15 25Q42 1 105 3Q67 13 44 31L36 24Q22 51 9 83Z',
   standard: 'M2 85V33L33 2H94L76 9H35L9 36V68Z',
+  gekko: 'M2 92V38L31 8H94L78 15H36L10 41V78Z M18 68L38 48 53 53 71 34 85 40',
+  skye: 'M2 92V34L34 2H102L84 10H38L10 39V75Z M18 70Q35 40 61 28Q45 55 18 70Z',
+  sova: 'M2 94V34L34 2H110L92 10H38L10 39V78Z M20 58L54 24 88 58 54 92Z',
+  tejo: 'M2 92V34L34 2H112L94 10H38L10 39V78Z M20 72L43 49 58 58 82 29',
 }
 
 const accents = {
@@ -32,6 +36,10 @@ const accents = {
   orbital: 'M19 54L39 34H58L36 56H26L19 64Z M68 18H79L69 28H58Z M85 18H96L86 28H75Z',
   rebirth: 'M40 23Q12 -3 25 26Q28 39 40 31Q26 57 43 43Q47 38 40 29Q57 54 68 39Q68 30 46 28Q76 8 56 10Q47 11 40 23Z',
   tide: 'M19 57Q31 26 60 22Q47 38 66 40Q85 38 96 24Q89 56 60 54Q40 51 35 43Q25 50 19 57Z',
+  gekko: 'M20 40Q25 20 43 23Q57 25 54 40Q48 54 34 50Q22 48 20 40Z M64 17Q76 7 87 18Q93 30 80 37Q65 34 64 17Z',
+  skye: 'M15 48Q38 12 70 17Q49 30 40 53Q26 64 15 48Z M45 56Q69 34 96 40Q73 48 60 69Z',
+  sova: 'M20 40L46 14 72 40 46 66Z M46 14V66 M20 40H72',
+  tejo: 'M18 45H39V24H60V45H83V66H60V87H39V66H18Z',
 }
 export function Frame({ stage, style, bottom = false }) {
   const prefix = useId().replace(/[^a-zA-Z0-9]/g, '')

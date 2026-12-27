@@ -122,6 +122,30 @@ export const SIGNATURES = {
     secondary: '#ffc766',
     bio: 'Марокканский разведчик Сайфер следит за каждым шагом противника. Одна задетая растяжка выдаёт весь план атаки.',
   },
+  Gekko: {
+    art: threePoses('gekko'), artFormat: 'portrait', evolution: 'three',
+    style: 'gekko', title: 'CREW LEADER',
+    primary: '#a4f044', secondary: '#5bd8e8',
+    bio: 'Гекко координирует своих компаньонов: Диззи, Бегуна, Кляксу и Треша. Вместе они создают давление и открывают команде пространство.',
+  },
+  Skye: {
+    art: threePoses('skye'), artFormat: 'portrait', evolution: 'three',
+    style: 'skye', title: 'WILDERNESS',
+    primary: '#80d65b', secondary: '#d8ef9b',
+    bio: 'Скай использует природные способности для разведки, ослепления и поддержки союзников, направляя духов зверей в бой.',
+  },
+  Sova: {
+    art: threePoses('sova'), artFormat: 'portrait', evolution: 'three',
+    style: 'sova', title: 'HUNTER',
+    primary: '#65caff', secondary: '#d9f2ff',
+    bio: 'Сова выслеживает противников с помощью разведывательных устройств и поражает цели точными выстрелами из энергетического лука.',
+  },
+  Tejo: {
+    art: threePoses('tejo'), artFormat: 'portrait', evolution: 'three',
+    style: 'tejo', title: 'TACTICAL STRIKE',
+    primary: '#f4b64f', secondary: '#ffe2a0',
+    bio: 'Техо планирует и координирует удары по заданным маршрутам, превращая точную разведку и расчёт в разрушительную огневую поддержку.',
+  },
 }
 
 const tactics = {

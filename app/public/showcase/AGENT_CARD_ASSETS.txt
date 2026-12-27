@@ -1,0 +1,10 @@
+Ascension agent card art assets
+
+Place these generated WebP files in this directory (app/public/showcase/):
+
+Gekko: gekko0.webp, gekko4.webp, gekko7.webp
+Skye: skye0.webp, skye4.webp, skye7.webp
+Sova: sova0.webp, sova4.webp, sova7.webp
+Tejo: tejo0.webp, tejo4.webp, tejo7.webp
+
+Each agent uses stage 0-3, 4-6 and 7-8 key art respectively. The matching profile definitions and staged VFX/frame progression are in app/src/showcase/.
