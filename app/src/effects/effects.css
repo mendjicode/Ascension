@@ -979,7 +979,7 @@
   inset: -8.696% -3.571%;
   z-index: 2;
   pointer-events: none;
-  background: var(--plate) center / 100% 100% no-repeat;
+  isolation: isolate;
   filter: none;
 }
 .rating { background: transparent }
@@ -1005,12 +1005,18 @@
 .rating .regalia::before {
   content: '';
   position: absolute;
-  inset: 7.407% 3.333%;
+  inset: 0;
+  background: var(--plate) center / 100% 100% no-repeat;
+}
+.rating .plate-shade {
+  z-index:2; pointer-events:none;
+  position:absolute;
+  inset: 0;
   mask: var(--cut) center / 100% 100% no-repeat;
   background: radial-gradient(ellipse 29% 56% at center, #05071bd6, transparent),
     linear-gradient(180deg, #01072144, transparent 40%, #01031288);
 }
-.lv-0 .regalia::before, .lv-1 .regalia::before { display:none }
+
 .rating.lv-0 strong { color: #78859d }
 .rating strong { font-variant-numeric: tabular-nums; padding: 0 }
 .rating:is(.lv-4,.lv-5,.lv-6,.lv-7,.lv-8) strong { padding-bottom: 2px }
@@ -1042,7 +1048,15 @@
 }
 .lv-5 .gem { border-radius: 75% 4%; width: 12px; height:12px }
 .lv-6 .gem { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 2px #763309, 0 0 0 3px #ffe394, 0 0 9px #ff9333 }
-.lv-7 .gem { width: 12px; height: 12px; clip-path: polygon(0 0,100% 0,74% 26%,100% 100%,26% 74%,0 100%) }
+.lv-7 .gem {
+  width: 9px; height: 9px; bottom: 3%;
+  box-shadow: 0 0 0 1px #89122e, 0 0 0 2px #ff96ab, 0 0 7px #ff264d;
+}
+.rating:is(.lv-4,.lv-5,.lv-6,.lv-7) .charge {
+  inset:0; mask:var(--plate) center / 100% 100% no-repeat;
+  background:linear-gradient(90deg, transparent 0%, var(--glint) 48%, white 50%, transparent 100%) 0 0 / 28% 100% no-repeat;
+  opacity:.56;
+}
 .lv-8 .gem { width: 15px; height: 8px; bottom: auto; top: -1%; transform: translateX(-50%); clip-path: polygon(0 0,34% 35%,50% 0,66% 35%,100% 0,84% 100%,16% 100%) }
 .regalia .crest {
   position: absolute;
@@ -1073,14 +1087,15 @@
 .lv-7 { --halo-strength:0.79; --halo-hover:1; --drift:2.9s }
 .rating.lv-8 { --click-glow:#ffdf8b; --halo-strength:.72; --halo-hover:.86; --drift:2.5s }
 .rating .embers {
-  position:absolute; inset:6% 3%; opacity:.75;
+  /* Keep the full light footprint inside the layer, behind the metal. */
+  position:absolute; inset:-8% -10%; opacity:.75; z-index:-1;
   background:
-    radial-gradient(ellipse 22% 43% at 15% 50%,var(--alloy), transparent),
-    radial-gradient(ellipse 22% 43% at 85% 50%,var(--alloy), transparent);
+    radial-gradient(ellipse 18% 33% at 23% 50%,var(--alloy), transparent 100%),
+    radial-gradient(ellipse 18% 33% at 77% 50%,var(--alloy), transparent 100%);
   mix-blend-mode:screen;
 }
 .embers::before,.embers::after {
-  content:''; position:absolute; inset:0;
+  content:''; position:absolute; inset:12% 11%;
   background:
     radial-gradient(circle at 12% 56%, white .8px, transparent 1.6px),
     radial-gradient(circle at 27% 31%, var(--glint) 1px, transparent 1.7px),
@@ -1130,7 +1145,11 @@
   main[data-still='false'] .lv-4 .gem { animation:plate-float 3s ease-in-out infinite }
   main[data-still='false'] .lv-5 .gem { animation:plate-bloom 6s ease-in-out infinite }
   main[data-still='false'] .lv-6 .gem { animation:plate-sun 2.8s ease-in-out infinite }
-  main[data-still='false'] .lv-7 .charge { animation:plate-current 1.9s alternate infinite }
+  main[data-still='false'] .lv-7 .charge { animation:plate-link 2.6s ease-in-out infinite }
+  main[data-still='false'] .lv-7 .charge,
+  main[data-still='false'] .lv-7 .gem { animation-delay:var(--link-phase,0s) }
+  main[data-still='false'] :is(td:nth-child(odd),.mobile-agent-row:nth-child(even)) .lv-7 { --link-phase:-1.3s }
+  main[data-still='false'] :is(.rating.lv-7:is(:hover,:focus-visible),.samples button:hover .lv-7) :is(.charge,.gem) { animation-duration:1.3s }
   main[data-still='false'] .lv-8 .charge { animation:plate-stars 3.6s ease-in-out infinite }
   main[data-still='false'] :is(.lv-8,.rating:hover,.rating:focus-visible,.samples button:hover) .regalia::after {
     content:''; position:absolute; inset:0;
@@ -1139,8 +1158,8 @@
     animation:plate-flash 5.2s ease-in-out infinite;
   }
   main[data-still='false'] .rating:is(:hover,:focus-visible) .regalia::after { animation:plate-sweep 1.7s ease-out infinite }
-  main[data-still='false'] :is(tr:nth-child(even),td:nth-child(odd)) .charge { animation-delay:-1.3s }
-  main[data-still='false'] tr:nth-child(3n) .gem { animation-delay:-1s }
+  main[data-still='false'] :is(tr:nth-child(even),td:nth-child(odd)) .rating:where(:not(.lv-7)) .charge { animation-delay:-1.3s }
+  main[data-still='false'] tr:nth-child(3n) .rating:where(:not(.lv-7)) .gem { animation-delay:-1s }
 }
 @keyframes plate-current { 0%,100%{background-position:0 0} 50%{background-position:100% 0} }
 @keyframes plate-lock { 0%,100%{opacity:.2;transform:scaleX(1.06)} 50%{opacity:1;transform:scaleX(.9)} }
@@ -1153,7 +1172,12 @@
 
 @keyframes plate-breathe { 0%,100%{opacity:.34} 50%{opacity:.89} }
 @keyframes plate-rise { 0%{opacity:0;transform:translateY(9px)} 44%{opacity:1} 100%{opacity:0;transform:translateY(-10px)} }
-@keyframes plate-heart { 15%,38%{filter:brightness(1.85)} 0%,26%,60%,100%{filter:brightness(1)} }
+@keyframes plate-link {
+  0%,100% {background-position:0 0;opacity:0}
+  12%,88% {opacity:.55}
+  50% {background-position:100% 0;opacity:.65}
+}
+@keyframes plate-heart { 25%,75%{filter:brightness(1.85)} 0%,50%,100%{filter:brightness(1)} }
 @keyframes plate-flare { 0%,100%{opacity:.72} 35%{opacity:1} }
 @keyframes plate-converge { 0%{transform:scaleX(1.1);opacity:0} 35%{opacity:1} 100%{transform:scaleX(.58);opacity:0} }
 @keyframes plate-petal { 0%,100%{transform:rotate(-8deg) scale(.8)} 50%{transform:rotate(8deg) scale(1.04)} }

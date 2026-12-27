@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { plaques, contours } from '../src/effects/plaque.js'
@@ -32,5 +33,16 @@ test('Glow artwork has a padded viewport and independent blur region', () => {
     assert.match(svg, /viewBox="-12 -14 144 82"/)
     assert.match(svg, /filterUnits="userSpaceOnUse" x="-12" y="-14" width="144" height="82"/)
     assert.match(svg, /feGaussianBlur stdDeviation="3.1"/)
+  }
+})
+
+test('Both side lights fade out before reaching their layer boundaries', () => {
+  const css = readFileSync(new URL('../src/effects/effects.css', import.meta.url), 'utf8')
+  const lights = css.match(/\.rating \.embers\s*\{[^}]+\}/)[0]
+  const gradients = [...lights.matchAll(/ellipse ([\d.]+)% ([\d.]+)% at ([\d.]+)% ([\d.]+)%[^;]*?transparent 100%/g)]
+  assert.equal(gradients.length, 2)
+  for (const gradient of gradients) {
+    const [rx, ry, x, y] = gradient.slice(1).map(Number)
+    assert.ok(x - rx > 0 && x + rx < 100 && y - ry > 0 && y + ry < 100)
   }
 })
