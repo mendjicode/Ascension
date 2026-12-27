@@ -111,7 +111,7 @@ async function upload(e,r,u,id){
  try{await e.MEDIA.put(u.id+'/'+id,bytes,{httpMetadata:{contentType:type}})}catch(err){await run(e,'DELETE FROM media WHERE user_id=? AND id=? AND digest=?',u.id,id,hash);throw err}
  return j({ok:true})
 }
-const publicSelect="SELECT l.*, (SELECT COUNT(*) FROM lineup_likes k WHERE k.lineup_id=l.id) AS likes, COALESCE(json_extract(s.json,'$.data.community.profile.public'),0) AS profilePublic FROM lineups l LEFT JOIN snapshots s ON s.user_id=l.owner_id"
+const publicSelect="SELECT l.*, (SELECT COUNT(*) FROM lineup_likes k WHERE k.lineup_id=l.id) AS likes, COALESCE(json_extract(s.json,'$.data.community.profile.public'),1) AS profilePublic FROM lineups l LEFT JOIN snapshots s ON s.user_id=l.owner_id"
 const publicRow=r=>({...JSON.parse(r.payload),publicId:r.id,author:r.author,authorId:r.profilePublic?r.owner_id:null,profilePublic:!!r.profilePublic,likes:r.likes,publishedAt:r.published_at})
 async function snapshot(e,r,u){
  const row=await one(e,'SELECT rev,json,updated_at FROM snapshots WHERE user_id=?',u.id)
@@ -170,13 +170,13 @@ async function workshop(e,r,u,url,parts){
 async function profile(e,r,id,action){
  const row=await one(e,'SELECT s.json,u.created_at FROM snapshots s JOIN users u ON u.id=s.user_id WHERE u.id=?',id)
  if(!row)fail(404,'Профиль закрыт или не существует')
- const d=JSON.parse(row.json).data,c=d.community
- if(!c?.profile.public)fail(404,'Профиль закрыт или не существует')
- if(action==='avatar'){if(!c.profile.avatar)fail(404,'Нет аватара');return sendMedia(e,r,id,c.profile.avatar.id)}
+ const d=JSON.parse(row.json).data,c=d.community||{},profile=c.profile||{nickname:'',bio:'',public:true,avatar:null,riotId:''}
+ if(profile.public===false)fail(404,'Профиль закрыт или не существует')
+ if(action==='avatar'){if(!profile.avatar)fail(404,'Нет аватара');return sendMedia(e,r,id,profile.avatar.id)}
  const lineups=await rows(e,'SELECT id AS publicId,local_id AS localId,json_extract(payload,\'$.title\') AS title FROM lineups WHERE owner_id=? AND hidden=0',id)
- const collections=c.collections.filter(x=>x.public).map(x=>({id:x.id,title:x.title,items:x.items.filter(i=>lineups.some(l=>l.localId===i))}))
+ const collections=(c.collections||[]).filter(x=>x.public).map(x=>({id:x.id,title:x.title,items:x.items.filter(i=>lineups.some(l=>l.localId===i))}))
  const s=statistics(d,AGENTS.map(a=>a.name),ACTIVE)
- return j({profile:c.profile,createdAt:row.created_at,mains:mainsOf(d),stats:{percent:s.percent,points:s.points,average:s.average,achievements:achievementCount(d)},collections,lineups})
+ return j({profile,createdAt:row.created_at,mains:mainsOf(d),stats:{percent:s.percent,points:s.points,average:s.average,achievements:achievementCount(d)},collections,lineups})
 }
 export default {async fetch(r,e){
  const url=new URL(r.url)
