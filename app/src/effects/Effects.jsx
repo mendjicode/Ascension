@@ -100,7 +100,7 @@ export function RatingFace({ level, flip = false, agent }) {
   const signature = level === 8 && SIGNATURES[agent]
   return (
     <>
-      <Film tier={level} kind="plate" gain={level === 8 ? .92 : .78} mirror={flip} radius={0} />
+      <Film tier={level} kind="plate" gain={level === 8 ? .84 : .78} mirror={flip} radius={0} />
       <span ref={rim} className="regalia" aria-hidden="true" style={plaques[level]}>
         {level >= 2 && <i className="charge" />}
         {level >= 4 && <><i className="embers" /><i className="gem" /></>}

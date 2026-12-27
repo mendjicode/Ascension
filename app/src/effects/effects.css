@@ -971,7 +971,7 @@
 .rating.lv-0 strong { color: #78859d }
 .rating strong { font-variant-numeric: tabular-nums; padding: 0 }
 .rating:is(.lv-4,.lv-5,.lv-6,.lv-7,.lv-8) strong { padding-bottom: 2px }
-.rating.lv-8 strong { color: #fffde8; text-shadow: 0 2px 3px #090820, 0 0 5px #271336, 0 0 11px #ffba37 }
+.rating.lv-8 strong { color: #fffde8; text-shadow: 0 2px 3px #090820, 0 0 5px #271336, 0 0 8px #ffba37b3 }
 .rating .charge {
   position: absolute;
   inset: 14% 12%;
@@ -1028,7 +1028,7 @@
 .lv-5 { --aura:drop-shadow(0 0 3px #ff48b3a8); --drift:3.9s }
 .lv-6 { --aura:drop-shadow(0 0 4px #ff9a22ad); --drift:3.5s }
 .lv-7 { --aura:drop-shadow(0 0 4px #ff244ab8); --drift:2.9s }
-.rating.lv-8 { --click-glow:#ffdf8b; --aura:drop-shadow(0 0 2px #fff3bbad) drop-shadow(0 0 5px #ffb425a8); --drift:2.5s }
+.rating.lv-8 { --click-glow:#ffdf8b; --aura:drop-shadow(0 0 1.5px #fff3bb85) drop-shadow(0 0 4px #ffb42580); --drift:2.5s }
 .rating .embers {
   position:absolute; inset:6% 3%; opacity:.75;
   background:
@@ -1049,6 +1049,14 @@
   filter: brightness(1.24) drop-shadow(0 0 3px var(--glint)) drop-shadow(0 0 5px var(--alloy));
 }
 .rating:active .regalia { filter:brightness(1.55) drop-shadow(0 0 4px var(--alloy)) }
+/* Keep the ultimate gold details visible even at peak hover and idle flashes. */
+.rating.lv-8 .embers { filter: opacity(.7) }
+.rating.lv-8:is(:hover,:focus-visible) .regalia,
+.samples button:is(:hover,:focus-visible) .rating.lv-8 .regalia {
+  filter: brightness(1.13) drop-shadow(0 0 2px #fff3bb90) drop-shadow(0 0 4px #ffb42590);
+}
+.rating.lv-8:active .regalia { filter:brightness(1.32) drop-shadow(0 0 4px #ffb42590) }
+.rating.lv-8 .regalia::after { opacity: .63 }
 @media (prefers-reduced-motion:no-preference) {
   main[data-still='false'] .regalia { transition:transform .14s,filter .22s }
   main[data-still='false'] .rating:active .regalia { transform:scale(.97) }
