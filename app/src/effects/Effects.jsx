@@ -68,6 +68,7 @@ export function MonitorReadout({ inline = false }) {
 // Only cover the first column's halo when cells actually slide under the sticky names.
 export function syncMatrixScroll({ currentTarget }) {
   currentTarget.toggleAttribute('data-shifted', currentTarget.scrollLeft > 0)
+  currentTarget.toggleAttribute('data-shifted-y', currentTarget.scrollTop > 0)
 }
 
 export function RatingFace({ level, flip = false, agent }) {

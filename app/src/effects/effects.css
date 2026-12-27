@@ -944,6 +944,27 @@
   z-index: 1;
 }
 
+/* Leave room for the wide drop shadow near the sticky header and
+   the scrollport's bottom edge. The inner rows retain their compact spacing. */
+:is(.desktop-matrix, .matrix-preview .table-box) tbody tr:first-child > :is(th, td) {
+  padding-top: 24px;
+}
+:is(.desktop-matrix, .matrix-preview .table-box) tbody tr:last-child > :is(th, td) {
+  padding-bottom: 24px;
+}
+/* When a row scrolls beneath the sticky header, dim its halo gradually
+   before it reaches the opaque header. Do not intercept cell clicks. */
+:is(.desktop-matrix, .matrix-preview .table-box)[data-shifted-y] thead th::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 12px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, #191d29, #191d2900);
+}
+
 /* Keep the score above the shared WebGL surface. Only the artwork moves. */
 .rating {
   overflow: visible;
