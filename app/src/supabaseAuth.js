@@ -9,12 +9,10 @@ export function useSupabaseAuth() {
     let alive=true
     const init=async()=>{
       try {
-        const params=new URLSearchParams(location.search)
-        const code=params.get('code')
-        if(code && supabaseConfigured){
-          const next=await requireSupabase().exchangeCode(code)
-          history.replaceState({},'',location.pathname+location.hash)
-          if(alive){setSession(next);setStatus('authenticated')}
+        const redirected=requireSupabase().acceptRedirectSession()
+        if(redirected){
+          history.replaceState({},'',location.pathname+location.search)
+          if(alive){setSession(redirected);setStatus('authenticated')}
           return
         }
         const current=await requireSupabase().getSession()
