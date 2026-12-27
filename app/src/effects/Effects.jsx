@@ -102,6 +102,7 @@ export function RatingFace({ level, flip = false, agent }) {
   return (
     <>
       <Film tier={level} kind="plate" gain={level === 8 ? .84 : .78} mirror={flip} radius={0} />
+      {level >= 2 && <span className="plate-halo" aria-hidden="true" style={{ '--halo': plaques[level]['--halo'] }} />}
       <span ref={rim} className="regalia" aria-hidden="true" style={plaques[level]}>
         {level >= 2 && <i className="charge" />}
         {level >= 4 && <><i className="embers" /><i className="gem" /></>}

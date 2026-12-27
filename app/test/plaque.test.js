@@ -25,3 +25,12 @@ test('Matrix plates keep the gaps transparent in both idle and animated modes', 
     assert.ok(frame.includes(contours[level].slice(0,-1)))
   }
 })
+
+test('Glow artwork has a padded viewport and independent blur region', () => {
+  for (const plate of plaques) {
+    const svg = decodeURIComponent(plate['--halo'].split(',')[1].slice(0, -2))
+    assert.match(svg, /viewBox="-12 -14 144 82"/)
+    assert.match(svg, /filterUnits="userSpaceOnUse" x="-12" y="-14" width="144" height="82"/)
+    assert.match(svg, /feGaussianBlur stdDeviation="3.1"/)
+  }
+})

@@ -51,8 +51,19 @@ export function tracePlate(tier, w, h) {
   path.addPath(half, new DOMMatrix([-sx,0,0,sy,116*sx,-4*sy]))
   return path
 }
+// A separate pre-softened halo, with a transparent border around the artwork.
+// Its viewport includes 12 units of horizontal and 14 units of vertical bleed.
+function halo([edge, facets], level) {
+  const tone = tiers[level][1]
+  const half = `<path d="${edge}" fill="none" stroke="${tone}" stroke-width="2.4"/>${facets ? `<path d="${facets}" fill="${tone}"/>` : ''}`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="144" height="82" viewBox="-12 -14 144 82" preserveAspectRatio="none">
+    <defs><filter id="soft" filterUnits="userSpaceOnUse" x="-12" y="-14" width="144" height="82"><feGaussianBlur stdDeviation="3.1"/></filter></defs>
+    <g filter="url(#soft)">${half}<g transform="translate(120 0) scale(-1 1)">${half}</g></g></svg>`
+  return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'
+}
 export const plaques = designs.map((design, level) => ({
   '--plate': frame(design, level),
+  '--halo': halo(design, level),
   '--cut': mask(contours[level]),
   '--alloy': tiers[level][1],
   '--glint': tiers[level][2],
