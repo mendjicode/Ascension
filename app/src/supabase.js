@@ -30,7 +30,7 @@ async function request(path, { method='GET', body, token, headers={} } = {}) {
 }
 export const supabase = {
   async signInWithOtp(email, redirectTo=location.origin) {
-    return request('/auth/v1/otp', { method:'POST', body:{ email:String(email).trim(), create_user:true }, headers:{ 'X-Redirect-To':redirectTo } })
+    return request('/auth/v1/otp?redirect_to=' + encodeURIComponent(redirectTo), { method:'POST', body:{ email:String(email).trim(), create_user:true } })
   },
   async signInWithGoogle(redirectTo=location.origin) {
     location.assign(url + '/auth/v1/authorize?provider=google&redirect_to=' + encodeURIComponent(redirectTo))
