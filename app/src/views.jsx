@@ -43,7 +43,7 @@ import {
   getScore,
 } from './data.js'
 import { ACHIEVEMENTS, achievementCount, mainsOf } from './achievements.js'
-import { Film, RatingFace, Choice, MonitorReadout, color } from './effects/Effects.jsx'
+import { Film, RatingFace, syncMatrixScroll, Choice, MonitorReadout, color } from './effects/Effects.jsx'
 import { engine } from './effects/renderer.js'
 
 export const NAV = [
@@ -296,7 +296,7 @@ export function Roster({ data, maps, edit, grid, role, setRole, query, setQuery,
       ) : grid ? (
         <>
           <MobileMatrix {...{agents,data,maps,edit}}/>
-          <section className="table-box desktop-matrix" data-clip>
+          <section className="table-box desktop-matrix" data-clip onScroll={syncMatrixScroll}>
             <table className={maps === MAPS ? 'expanded' : ''}>
               <thead>
                 <tr>

@@ -65,6 +65,11 @@ export function MonitorReadout({ inline = false }) {
   )
 }
 
+// Only cover the first column's halo when cells actually slide under the sticky names.
+export function syncMatrixScroll({ currentTarget }) {
+  currentTarget.toggleAttribute('data-shifted', currentTarget.scrollLeft > 0)
+}
+
 export function RatingFace({ level, flip = false, agent }) {
   const previous = useRef(level)
   const rim = useRef(null)
@@ -202,7 +207,7 @@ export function Gallery({ onPlay, level, setLevel, settings, prefs }) {
       </div>
       {(preview==='effect'||full) ? stage : <div className="stack matrix-preview">
         <div className="row"><p>Тестовая матрица · выбранный уровень в первом столбце</p><b style={{color:COLORS[level]}}>{level}/8 · {LEVELS[level]}</b></div>
-        <section className="table-box" data-clip><table><thead><tr><th>Агент</th>{ACTIVE.map(m=><th key={m}>{m}</th>)}<th>Прогресс</th></tr></thead>
+        <section className="table-box" data-clip onScroll={syncMatrixScroll}><table><thead><tr><th data-lock>Агент</th>{ACTIVE.map(m=><th key={m}>{m}</th>)}<th>Прогресс</th></tr></thead>
         <tbody>{['Omen','KAY/O','Cypher','Neon'].map((name,row)=>{
           const levels=ACTIVE.map((_,i)=>i===0?level:(i+row*2)%9)
           const pct=Math.round(levels.reduce((a,b)=>a+b,0)/56*100)

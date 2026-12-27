@@ -938,6 +938,12 @@
   }
 }
 
+/* The sticky name column normally paints above the frame (z=2).
+   At the left edge let the light fade across it, without moving the hit area. */
+:is(.desktop-matrix, .matrix-preview .table-box):not([data-shifted]) tbody th:first-child {
+  z-index: 1;
+}
+
 /* Keep the score above the shared WebGL surface. Only the artwork moves. */
 .rating {
   overflow: visible;
