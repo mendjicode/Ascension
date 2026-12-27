@@ -173,3 +173,6 @@ begin
   return query select (current_revision + 1), saved_at;
 end;
 $$;
+
+revoke all on function public.save_snapshot(bigint, jsonb) from public;
+grant execute on function public.save_snapshot(bigint, jsonb) to authenticated;
