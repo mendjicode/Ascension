@@ -178,6 +178,7 @@ export function AgentShowcase(props) {
       data-stage={stage}
       data-style={profile.style}
       data-evolution={profile.evolution || 'classic'}
+      data-art-format={profile.artFormat || 'landscape'}
       data-change={transition}
       data-tier={
         stage === 8
