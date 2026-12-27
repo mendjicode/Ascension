@@ -456,3 +456,56 @@ aside .sidebar-account>.sidebar-avatar{width:34px;box-shadow:none;border-width:1
  .welcome-card>.community-actions{grid-template-columns:1fr}
  .welcome-card>.community-actions>.btn{min-height:46px}
 }
+
+/* Auth is a standalone viewport, not a page inside the sidebar layout. */
+main.welcome-screen{
+ width:100%;max-width:none;min-width:0;margin:0;
+ height:100dvh;min-height:0;
+ padding:clamp(14px,3vh,28px) clamp(24px,6vw,112px);
+ grid-template-columns:minmax(0,440px) 1fr;grid-template-rows:minmax(0,1fr);align-items:center;justify-items:start;
+ overflow:hidden;
+ background:linear-gradient(90deg,#090b15e8 0%,#1010218c 36%,#100c221a 75%),url('../public/showcase/omen8.webp') center right/cover no-repeat;
+}
+html:has(main.welcome-screen),body:has(main.welcome-screen){overflow:hidden}
+.welcome-card{
+ width:100%;max-width:440px;margin:0;padding:24px;
+ gap:10px;min-height:0;max-height:100%;overflow:auto;overscroll-behavior:contain;
+}
+.welcome-card>.community-kicker{margin:2px 0 0;font-size:10px}
+.welcome-card h1{font-size:clamp(25px,2.4vw,36px);line-height:1.06}
+.welcome-card .welcome-lead{font-size:13px;line-height:1.4}
+.welcome-card>.welcome-actions{gap:9px}
+.welcome-card .community-field{gap:4px}
+.welcome-card .community-field input{min-height:38px;padding:8px 10px}
+.welcome-card .btn,.welcome-card>.community-actions>.btn{min-height:38px;padding:8px 10px;font-size:13px}
+.welcome-card>.community-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.welcome-card .welcome-divider{font-size:11px}
+.welcome-card .welcome-warning{padding:10px;gap:8px}
+.welcome-card .welcome-warning p{font-size:11px;line-height:1.35;margin-top:3px}
+.welcome-card>p.community-small,.welcome-card form>p{margin:0;font-size:12px;line-height:1.35}
+@media(max-height:700px){
+ .welcome-card{padding:18px;gap:7px}
+ .welcome-card h1{font-size:27px}
+ .welcome-card .welcome-lead{font-size:12px}
+ .welcome-card>.welcome-actions{gap:7px}
+}
+@media(max-width:767px){
+ main.welcome-screen{
+  grid-template-columns:minmax(0,440px);justify-content:center;justify-items:center;
+  padding:max(12px,env(safe-area-inset-top)) 14px max(12px,env(safe-area-inset-bottom));
+  background-position:center,70% center;
+ }
+ .welcome-card{padding:18px;background:linear-gradient(145deg,#171b2ad9,#10131fe8)}
+ .welcome-card h1{font-size:28px}
+ .welcome-card .community-field input{font-size:16px}
+}
+.profile-publication-link,.workshop-author-link,.workshop-published-link{
+ display:inline-flex;align-items:center;gap:6px;max-width:100%;
+ color:#c7b5ff!important;text-decoration:underline;text-underline-offset:3px;overflow-wrap:anywhere
+}
+.profile-publication-link svg,.workshop-author-link svg,.workshop-published-link svg{flex:none}
+.profile-publication-link:hover,.workshop-author-link:hover,.workshop-published-link:hover{color:#f2eaff!important}
+.workshop-byline{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.workshop-author{display:flex;align-items:center;gap:6px;color:#aeb8d0;font-size:13px;min-width:0;overflow-wrap:anywhere}
+.workshop-author>svg{flex:none;color:#a99ce0}
+.workshop-published-link{font-size:12px;align-self:flex-start;padding:5px 0}
