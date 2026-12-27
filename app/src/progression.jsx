@@ -42,14 +42,14 @@ export function Achievements({data}) {
 }
 
 export function MainsEditor({data,save,cancel}) {
-  const [draft,setDraft] = useState(()=>ROLES.map(r=>mainsOf(data).find(n=>r.agents.includes(n))))
+  const [draft,setDraft] = useState(()=>ROLES.map(r=>mainsOf(data).find(n=>r.agents.includes(n))||''))
   return <>
     <h2 id="modal-title">Мои мейны</h2><p>Выбери одного агента каждой роли. Оценки и история не изменятся.</p>
     <div className="mains-editor">{ROLES.map((r,i)=><section key={r.id} className="main-role" style={{'--tone':r.color}}>
-      <h3>{r.singular} <span>{draft[i]}</span></h3>
+      <h3>{r.singular} <span>{draft[i]||'Не выбран'}</span></h3>
       <div className="main-options">{r.agents.map(name=><button type="button" className="main-option" aria-pressed={draft[i]===name} key={name} onClick={()=>setDraft(old=>old.map((n,j)=>i===j?name:n))}><Pic name={name}/><span>{name}</span>{draft[i]===name&&<Check size={14}/>}</button>)}</div>
     </section>)}</div>
-    <div className="actions right"><button className="btn" onClick={cancel}>Отмена</button><button className="btn primary" onClick={()=>save(draft)}><Check size={16}/> Сохранить состав</button></div>
+    <div className="actions right"><button className="btn" onClick={cancel}>Отмена</button><button className="btn primary" disabled={draft.some(n=>!n)} onClick={()=>save(draft)}><Check size={16}/> Сохранить состав</button></div>
   </>
 }
 
