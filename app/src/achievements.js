@@ -3,7 +3,7 @@ import { ACTIVE, MAPS, AGENTS, ROLES, MAINS, getScore, statistics } from './data
 const names = AGENTS.map(a => a.name)
 export const CATEGORIES = ['Mastery', 'Exploration', 'Specialists', 'Collection', 'Main Agents']
 export const RARITIES = ['Common', 'Rare', 'Epic', 'Legendary']
-export const mainsOf = data => data.mains ?? []
+export const mainsOf = data => data.mains ?? MAINS
 export function validateMains(mains) {
   if (!Array.isArray(mains) || mains.length !== ROLES.length ||
       !ROLES.every(r => mains.filter(n => r.agents.includes(n)).length === 1))
