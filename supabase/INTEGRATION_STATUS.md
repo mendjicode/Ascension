@@ -1,8 +1,12 @@
-# Supabase cutover (staging)
+# Supabase cutover (personal beta)
 - Official Supabase SDK, PKCE email/password auth, email verification, password recovery.
 - Guest saves preserved under the original localStorage key; account saves and local media are scoped by account. Guest migration is explicit.
 - Private snapshots use optimistic revisions; cloud changes require a choice on conflict.
 - Workshop publication, import, likes, reports, moderation and opt-in profiles are implemented over SQL functions and private Storage.
 - Existing Worker routes remain as legacy code, but new frontend accesses Supabase directly.
-- Local production build and PostgreSQL migration tests pass; live database migration and real email/account integration have not yet been performed.
-- Do not merge main until the live migration, auth settings and two-account isolation have been checked.
+- Local production build and all 42 tests passed.
+- Applied migration 202612270001 to live Supabase project on 2026-12-27. Verified 4 RLS-protected tables, 15 SQL functions and one private media bucket.
+- Live PostgreSQL transaction test passed for two simulated account identities: snapshot revisions, cross-account isolation, media visibility, publications, likes, reports and moderator authorization; all fixtures rolled back.
+- Site URL and exact callback URLs configured for the production origin and GitHub Pages. Email signups and confirmation are enabled.
+- Remaining: real end-to-end account signup, email delivery and client-device synchronization. Default SMTP is limited to project team email addresses and is not suitable for public registration. Configure custom SMTP before public launch; keep confirmation enabled.
+- Cloudflare deployment has not been checked.
