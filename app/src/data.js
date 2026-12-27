@@ -117,10 +117,10 @@ export function validateData(input) {
   })
   const result = { version: 2, scores, notes, history }
   if (input.mains !== undefined) {
-    if (!Array.isArray(input.mains) || input.mains.length !== ROLES.length ||
-        !ROLES.every(r => input.mains.filter(n => r.agents.includes(n)).length === 1))
+    if (!Array.isArray(input.mains) || (input.mains.length !== 0 && input.mains.length !== ROLES.length) ||
+        (input.mains.length !== 0 && !ROLES.every(r => input.mains.filter(n => r.agents.includes(n)).length === 1)))
       throw Error('Некорректный состав мейнов.')
-    result.mains = ROLES.map(r => input.mains.find(n => r.agents.includes(n)))
+    result.mains = input.mains.length ? ROLES.map(r => input.mains.find(n => r.agents.includes(n))) : []
   }
   if (input.mainsConfirmed !== undefined) {
     if (typeof input.mainsConfirmed !== 'boolean') throw Error('Некорректный статус мейнов.')
