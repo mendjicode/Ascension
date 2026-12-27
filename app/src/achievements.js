@@ -3,7 +3,7 @@ import { ACTIVE, MAPS, AGENTS, ROLES, MAINS, getScore, statistics } from './data
 const names = AGENTS.map(a => a.name)
 export const CATEGORIES = ['Mastery', 'Exploration', 'Specialists', 'Collection', 'Main Agents']
 export const RARITIES = ['Common', 'Rare', 'Epic', 'Legendary']
-export const mainsOf = data => data.mains ?? MAINS
+export const mainsOf = data => data.mains ?? []
 export function validateMains(mains) {
   if (!Array.isArray(mains) || mains.length !== ROLES.length ||
       !ROLES.every(r => mains.filter(n => r.agents.includes(n)).length === 1))
@@ -31,8 +31,8 @@ export const ACHIEVEMENTS = [
   define('versatile','Разносторонний',3,2,'Достичь среднего 3/8 на рейтинговых картах пяти агентов.',5,c=>c.agent.filter(a=>a.average>=3).length),
   define('four-pillars','Four Pillars',4,0,'Самостоятельно подтвердить состав из четырёх мейнов.',1,c=>c.confirmed?1:0),
   define('one-of-each','One of Each',4,0,'Иметь по одному мейну каждой роли.',4,c=>c.mains.length),
-  define('first-master','First Master',4,1,'Достичь среднего 3/8 на рейтинговых картах одного мейна.',3,c=>Math.max(...c.mainAverages)),
-  define('main-specialist','Main Specialist',4,2,'Достичь среднего 5/8 на рейтинговых картах одного мейна.',5,c=>Math.max(...c.mainAverages)),
+  define('first-master','First Master',4,1,'Достичь среднего 3/8 на рейтинговых картах одного мейна.',3,c=>Math.max(0,...c.mainAverages)),
+  define('main-specialist','Main Specialist',4,2,'Достичь среднего 5/8 на рейтинговых картах одного мейна.',5,c=>Math.max(0,...c.mainAverages)),
 ]
 export function achievementProgress(data) {
   const mains = mainsOf(data)
