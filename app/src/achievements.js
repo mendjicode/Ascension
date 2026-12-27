@@ -59,6 +59,7 @@ export function unlockAchievements(data, at = new Date().toISOString()) {
       newly.push(a)
     }
   }
-  return { data: {...data,mains: validateMains(mainsOf(data)),mainsConfirmed: data.mainsConfirmed === true,achievements}, newly }
+  const selectedMains = mainsOf(data)
+  return { data: {...data,mains:selectedMains.length ? validateMains(selectedMains) : [],mainsConfirmed: data.mainsConfirmed === true,achievements}, newly }
 }
 export const achievementCount = data => ACHIEVEMENTS.filter(a=>data.achievements?.[a.id]).length
