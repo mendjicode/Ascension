@@ -12,6 +12,9 @@ import {
   Medal,
 } from 'lucide-react'
 import { ACTIVE, COLORS, DESCRIPTIONS, LEVELS } from '../data.js'
+import { plaques } from './plaque.js'
+import { SIGNATURES } from '../showcase/profiles.js'
+import { Insignia } from '../showcase/Frame.jsx'
 import { engine, PROFILES } from './renderer.js'
 export const color = (i) => ({ '--hue': COLORS[i] })
 const fancy = [
@@ -61,15 +64,45 @@ export function MonitorReadout({ inline = false }) {
   )
 }
 
-export function RatingFace({ level, flip = false }) {
+export function RatingFace({ level, flip = false, agent }) {
+  const previous = useRef(level)
+  const rim = useRef(null)
+  useLayoutEffect(() => {
+    const up = previous.current < level
+    previous.current = level
+    const node = rim.current
+    if (!up || !node.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const main = node.closest('main')
+    if (!main) return
+    let reveal
+    // A promotion first opens the existing full-screen reward. Wait for it to close.
+    const observer = new MutationObserver(play)
+    function play() {
+      if (main.dataset.still !== 'false') return
+      observer.disconnect()
+      if (!node.getClientRects().length || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      reveal = node.animate([
+        { opacity: .3, transform: 'scale(.84)' },
+        { opacity: 1, transform: 'scale(1.055)', filter: 'brightness(1.8)', offset: .4 },
+        { transform: 'scale(1)', filter: 'brightness(1)' }
+      ], { duration: 540, easing: 'ease-out' })
+    }
+    observer.observe(main, { attributes: true, attributeFilter: ['data-still'] })
+    play()
+    return () => { observer.disconnect(); reveal?.cancel() }
+  }, [level])
+  const signature = level === 8 && SIGNATURES[agent]
   return (
     <>
-      <Film tier={level} gain={0.75} mirror={flip} />
-      <span className="rim" />
+      <Film tier={level} gain={level === 8 ? .92 : .78} mirror={flip} radius={3} />
+      <span ref={rim} className="regalia" aria-hidden="true" style={plaques[level]}>
+        {level >= 2 && <i className="charge" />}
+        {level >= 4 && <i className="gem" />}
+        {level === 8 && <i className="crest" style={{ '--core': signature?.primary || '#82eeff' }}>
+          <Insignia style={signature?.style || 'standard'} />
+        </i>}
+      </span>
       <strong>{level}</strong>
-      {level > 0 && (
-        <span className="notches" aria-hidden="true" style={{ '--progress': level * 12.5 + '%' }} />
-      )}
     </>
   )
 }
@@ -173,7 +206,7 @@ export function Gallery({ onPlay, level, setLevel, settings, prefs }) {
           const levels=ACTIVE.map((_,i)=>i===0?level:(i+row*2)%9)
           const pct=Math.round(levels.reduce((a,b)=>a+b,0)/56*100)
           return <tr key={name}><th><span className="agent-link"><span className="pic"><img alt="" src={'./agents/'+name.toLowerCase().replace('/','')+'.png'}/></span><b>{name}</b></span></th>
-          {levels.map((n,i)=><td key={i}><button className={'rating lv-'+n} style={color(n)} data-hit title={LEVELS[n]} aria-label={name+' '+ACTIVE[i]+' '+n} onClick={()=>setLevel(n)}><RatingFace level={n} flip={i%2===1}/></button></td>)}
+          {levels.map((n,i)=><td key={i}><button className={'rating lv-'+n} style={color(n)} data-hit title={LEVELS[n]} aria-label={name+' '+ACTIVE[i]+' '+n} onClick={()=>setLevel(n)}><RatingFace level={n} agent={name} flip={i%2===1}/></button></td>)}
           <td className="pct"><b>{pct}%</b><div className="bar"><i style={{width:pct+'%'}}/></div></td></tr>
         })}</tbody></table></section>
       </div>}

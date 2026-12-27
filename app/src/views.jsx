@@ -230,7 +230,7 @@ function Rating({ name, map, data, edit, flip = false }) {
       aria-label={label + (note ? ' · Есть заметка' : '')}
       title={label + (note ? '\n' + note : '')}
     >
-      <RatingFace level={level} flip={flip} />
+      <RatingFace level={level} agent={name} flip={flip} />
       {note && <StickyNote size={13} className="note-marker" />}
     </button>
   )
@@ -258,7 +258,7 @@ function MobileMatrix({agents,data,maps,edit}) {
           <div><b>{name} {mainsOf(data).includes(name)&&<Star size={12} fill="currentColor"/>}</b>
             <small>{roleOf(name).singular} · {pct}%</small><Bar n={pct}/></div>
         </a>
-        <div className="mobile-score"><Rating {...{name,map,data,edit}}/><span>{LEVELS[level]}</span></div>
+        <div className="mobile-score"><Rating key={map} {...{name,map,data,edit}}/><span>{LEVELS[level]}</span></div>
       </div>
     })}
   </section>
@@ -738,9 +738,7 @@ export function Bench({ exit, settings, blocked }) {
           const level = (i % 7) + 2
           return (
             <div key={i} className={'rating lv-' + level} style={color(level)} data-hit>
-              <Film tier={level} gain={0.73} mirror={!!(i % 2)} />
-              <span className="rim" />
-              <strong>{level}</strong>
+              <RatingFace level={level} flip={!!(i % 2)} />
             </div>
           )
         })}

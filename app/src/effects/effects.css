@@ -12,7 +12,6 @@
   display: none;
 }
 .film,
-.rim,
 .shade,
 .veil {
   position: absolute;
@@ -57,7 +56,6 @@
 .rating {
   height: 45px;
 }
-.rating .rim,
 .shade {
   z-index: 2;
   border-radius: inherit;
@@ -78,11 +76,6 @@
 .rating strong {
   padding-bottom: 2px;
 }
-.lv-0 .rim,
-.lv-1 .rim {
-  box-shadow: none;
-  background: none;
-}
 .lv-0 strong,
 .tier-0 strong {
   color: #5d687e;
@@ -92,13 +85,6 @@
 .tier-1 strong {
   color: #f3faff;
   text-shadow: 0 0 12px #9dcaff88;
-}
-.rating:hover .rim,
-.rating:focus-visible .rim {
-  box-shadow: inset 0 0 0 1.5px var(--hue);
-}
-.rating:not(.lv-0, .lv-1):hover {
-  box-shadow: 0 0 13px color-mix(in srgb, var(--hue) 24%, transparent);
 }
 .note-marker {
   position: absolute;
@@ -903,96 +889,11 @@
     transform: scale(1.03);
   }
 }
-.notches {
-  position: absolute;
-  z-index: 2;
-  bottom: 4px;
-  width: min(48px, 72%);
-  height: 2px;
-  opacity: 0.84;
-  background: linear-gradient(90deg, var(--hue) var(--progress), #ffffff36 var(--progress));
-  mask-image: repeating-linear-gradient(90deg, black 0 9%, transparent 9% 12.5%);
-}
 .t-8:hover .local-motion,
 .splash:hover .local-motion {
   filter: brightness(1.09) saturate(1.17);
 }
 
-/* Each SVG has a transparent interior and a narrow bleed into the gutter.
-   Only the art extends outside the button. The canvas stays inside the tile. */
-.rating:not(.lv-0, .lv-1) {
-  overflow: visible;
-  box-shadow: 0 0 7px color-mix(in srgb, var(--hue) 16%, transparent);
-}
-.lv-2 {
-  --trim: url('/frames/2.svg');
-}
-.lv-3 {
-  --trim: url('/frames/3.svg');
-}
-.lv-4 {
-  --trim: url('/frames/4.svg');
-}
-.lv-5 {
-  --trim: url('/frames/5.svg');
-}
-.lv-6 {
-  --trim: url('/frames/6.svg');
-}
-.lv-7 {
-  --trim: url('/frames/7.svg');
-}
-.lv-8 {
-  --trim: url('/frames/8.svg');
-}
-.rating:not(.lv-0, .lv-1) .rim {
-  box-shadow:
-    inset 0 0 0 1px color-mix(in srgb, var(--hue) 28%, transparent),
-    inset 0 0 9px #080b2090;
-  background: radial-gradient(ellipse 29% 78% at center, #04051ab8, transparent);
-}
-.rating.lv-1 .rim {
-  inset: 3px;
-  border: 1px solid #cae7ff42;
-  border-radius: 4px;
-}
-.rating:not(.lv-0, .lv-1) .rim::before,
-.rating:not(.lv-0, .lv-1) .rim::after {
-  position: absolute;
-  inset: -8.7% -3.33%;
-  pointer-events: none;
-}
-.rating:not(.lv-0, .lv-1) .rim::before {
-  content: '';
-  background: var(--trim) 50% 50%/100% 100% no-repeat;
-}
-.rating:not(.lv-0, .lv-1):is(:hover, :focus-visible) .rim::before {
-  filter: brightness(1.16) drop-shadow(0 0 2px var(--hue));
-}
-@media (prefers-reduced-motion: no-preference) {
-  main[data-still='false'] .rating:not(.lv-0, .lv-1):is(:hover, :focus-visible) .rim::after {
-    content: '';
-    mask: var(--trim) center/100% 100% no-repeat;
-    background: linear-gradient(115deg, transparent 39%, white 50%, transparent 61%) 100% 0/250% 100%;
-    animation: trace-frame 1.65s ease-in-out infinite;
-  }
-}
-@keyframes trace-frame {
-  0% {
-    background-position: 100% 0;
-  }
-  80%,
-  100% {
-    background-position: 0 0;
-  }
-}
-.rating.lv-8 .notches {
-  width: min(48px, 59%);
-  bottom: 6px;
-}
-.rating.lv-8 strong {
-  padding-bottom: 4px;
-}
 .rating .note-marker {
   top: 6px;
   right: 9%;
@@ -1030,10 +931,6 @@
   background: var(--hue);
   margin: 7px auto 0;
 }
-.test-grid .rating .rim::before,
-.test-grid .rating .rim::after {
-  inset: -2px;
-}
 @media (max-width: 780px) {
   .samples button {
     gap: 7px;
@@ -1042,3 +939,109 @@
     row-gap: 15px;
   }
 }
+
+/* Keep the score above the shared WebGL surface. Only the artwork moves. */
+.rating {
+  overflow: visible;
+  border-radius: 3px;
+  --click-glow: var(--hue);
+}
+.rating .regalia {
+  position: absolute;
+  inset: -8.696% -3.571%;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    var(--plate) center / 100% 100% no-repeat,
+    radial-gradient(ellipse 29% 56% at center, #05071bd6, transparent),
+    linear-gradient(180deg, #01072155, transparent 40%, #01031299) center / 92% 84% no-repeat;
+}
+.lv-0 .regalia, .lv-1 .regalia { background: var(--plate) center / 100% 100% no-repeat }
+.rating.lv-0 strong { color: #78859d }
+.rating strong { font-variant-numeric: tabular-nums; padding: 0 }
+.rating:is(.lv-4,.lv-5,.lv-6,.lv-7,.lv-8) strong { padding-bottom: 2px }
+.rating.lv-8 strong { color: #fffde8; text-shadow: 0 2px 3px #090820, 0 0 5px #271336, 0 0 11px #ffba37 }
+.rating .charge {
+  position: absolute;
+  inset: 14% 12%;
+  background: linear-gradient(90deg, transparent, var(--glint), transparent) 0 0/38% 100% no-repeat;
+  opacity: .8;
+  mask: linear-gradient(black,black) top/100% 1.5px no-repeat,
+        linear-gradient(black,black) bottom/100% 1.5px no-repeat;
+}
+.rating.lv-3 .charge {
+  inset: 30% 13%;
+  background: var(--glint);
+  clip-path: polygon(0 0,10% 50%,0 100%,4% 50%,0 0,100% 0,90% 50%,100% 100%,96% 50%,100% 0);
+  mask: none;
+}
+.regalia .gem {
+  position: absolute;
+  left: 50%;
+  bottom: 1%;
+  width: 10px;
+  height: 10px;
+  transform: translateX(-50%) rotate(45deg);
+  background: conic-gradient(from 45deg, var(--alloy), white, var(--alloy), var(--glint), var(--alloy));
+  border: 1px solid var(--glint);
+  box-shadow: 0 0 0 1px #111525, 0 0 7px var(--alloy);
+}
+.lv-5 .gem { border-radius: 75% 4%; width: 12px; height:12px }
+.lv-6 .gem { width: 9px; height: 9px; border-radius: 50%; box-shadow: 0 0 0 2px #763309, 0 0 0 3px #ffe394, 0 0 9px #ff9333 }
+.lv-7 .gem { width: 12px; height: 12px; clip-path: polygon(0 0,100% 0,74% 26%,100% 100%,26% 74%,0 100%) }
+.lv-8 .gem { width: 15px; height: 8px; bottom: auto; top: -1%; transform: translateX(-50%); clip-path: polygon(0 0,34% 35%,50% 0,66% 35%,100% 0,84% 100%,16% 100%) }
+.regalia .crest {
+  position: absolute;
+  bottom: -4%;
+  left: 50%;
+  transform: translateX(-50%);
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 13px;
+  clip-path: polygon(0 38%,32% 0,68% 0,100% 38%,50% 100%);
+  background: linear-gradient(110deg,#cc741b,#fff8bf,#ffbb35);
+}
+.regalia .crest::before { content:''; position:absolute; inset:1px 3px 2px; background:#151426; clip-path:inherit }
+.regalia .crest .ev-mark { position:relative; width:10px; height:10px; color:var(--core); filter:drop-shadow(0 0 2px var(--core)) }
+.lv-8 .charge {
+  inset: 5% 7%;
+  mask: none;
+  background: radial-gradient(closest-side,white 15%,#fff5b5 39%,transparent) 16% 30% / 8px 8px,
+    radial-gradient(closest-side,white 18%,#abfffa 34%,transparent) 84% 71% / 9px 9px,
+    radial-gradient(closest-side,white 30%,transparent) 73% 10% / 5px 5px;
+  background-repeat:no-repeat;
+}
+.rating:is(.lv-6,.lv-7,.lv-8) { box-shadow:0 0 10px color-mix(in srgb,var(--hue) 22%,transparent) }
+.rating.lv-8 { --click-glow:#ffdf8b; box-shadow:0 0 12px #ffbd495e }
+.rating:is(:hover,:focus-visible) .regalia, .samples button:is(:hover,:focus-visible) .regalia {
+  filter: brightness(1.23) drop-shadow(0 0 3px var(--alloy));
+}
+.rating:active .regalia { transform:scale(.94); filter:brightness(1.55) }
+@media (prefers-reduced-motion:no-preference) {
+  main[data-still='false'] .regalia { transition:transform .14s,filter .22s }
+  main[data-still='false'] .charge { animation:plate-current 5s ease-in-out infinite }
+  main[data-still='false'] .lv-3 .charge { animation:plate-lock 3.2s ease-in-out infinite }
+  main[data-still='false'] .lv-4 .gem { animation:plate-float 3s ease-in-out infinite }
+  main[data-still='false'] .lv-5 .gem { animation:plate-bloom 6s ease-in-out infinite }
+  main[data-still='false'] .lv-6 .gem { animation:plate-sun 2.8s ease-in-out infinite }
+  main[data-still='false'] .lv-7 .charge { animation:plate-current 1.9s alternate infinite }
+  main[data-still='false'] .lv-8 .charge { animation:plate-stars 3.6s ease-in-out infinite }
+  main[data-still='false'] :is(.lv-8,.rating:hover,.rating:focus-visible) .regalia::after {
+    content:''; position:absolute; inset:0;
+    mask:var(--plate) center / 100% 100% no-repeat;
+    background:linear-gradient(112deg,transparent 41%,#fff9cead 48%,#fff 50%,#b4fcffad 52%,transparent 59%) 100% 0/300% 100%;
+    animation:plate-flash 5.2s ease-in-out infinite;
+  }
+  main[data-still='false'] .rating:hover .regalia::after { animation-duration:2.2s }
+  main[data-still='false'] :is(tr:nth-child(even),td:nth-child(odd)) .charge { animation-delay:-1.3s }
+  main[data-still='false'] tr:nth-child(3n) .gem { animation-delay:-1s }
+}
+@keyframes plate-current { 0%,100%{background-position:0 0} 50%{background-position:100% 0} }
+@keyframes plate-lock { 0%,100%{opacity:.2;transform:scaleX(1.06)} 50%{opacity:1;transform:scaleX(.9)} }
+@keyframes plate-float { 50%{translate:0 -2px;filter:brightness(1.5)} }
+@keyframes plate-bloom { 45%,65%{transform:translateX(-50%) rotate(225deg)} 100%{transform:translateX(-50%) rotate(405deg)} }
+@keyframes plate-sun { 50%{box-shadow:0 0 0 2px #a35410,0 0 0 3px #fff5b9,0 0 12px 3px #ff9a17} }
+@keyframes plate-stars { 0%,100%{opacity:.4;transform:translateY(3px)} 45%{opacity:1;transform:translateY(-3px)} }
+@keyframes plate-flash { 0%{background-position:100% 0} 47%,100%{background-position:0 0} }
+.test-grid .regalia :is(.gem,.crest) { display:none }
