@@ -136,3 +136,40 @@ end; $$;
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created after insert on auth.users
  for each row execute procedure public.handle_new_user();
+
+-- Optimistic snapshot writes prevent two devices from silently overwriting each other.
+create or replace function public.save_snapshot(p_expected_revision bigint, p_snapshot jsonb)
+returns table(revision bigint, updated_at timestamptz)
+language plpgsql
+security invoker
+set search_path = ''
+as $$
+declare
+  current_revision bigint;
+  saved_at timestamptz := now();
+begin
+  if auth.uid() is null then
+    raise exception 'Authentication required' using errcode = '28000';
+  end if;
+  select s.revision into current_revision
+    from public.snapshots s
+    where s.user_id = auth.uid()
+    for update;
+  if current_revision is null then
+    if p_expected_revision <> 0 then
+      raise exception 'Snapshot revision conflict' using errcode = '40001';
+    end if;
+    insert into public.snapshots(user_id, revision, snapshot, updated_at)
+      values(auth.uid(), 1, p_snapshot, saved_at);
+    return query select 1::bigint, saved_at;
+    return;
+  end if;
+  if current_revision <> p_expected_revision then
+    raise exception 'Snapshot revision conflict' using errcode = '40001';
+  end if;
+  update public.snapshots s
+    set revision = current_revision + 1, snapshot = p_snapshot, updated_at = saved_at
+    where s.user_id = auth.uid();
+  return query select (current_revision + 1), saved_at;
+end;
+$$;
