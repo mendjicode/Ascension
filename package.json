@@ -13,8 +13,7 @@
   "dependencies": {
     "lucide-react": "0.510.0",
     "react": "19.1.1",
-    "react-dom": "19.1.1",
-    "@supabase/supabase-js": "^2.89.0"
+    "react-dom": "19.1.1"
   },
   "devDependencies": {
     "vite": "6.3.6"
