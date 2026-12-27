@@ -1,3 +1,4 @@
+import {rpc,supabase} from './supabase.js'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Download, Settings2, X, Menu, Check, AlertTriangle, Grid2X2, Users, Trophy, BookOpen, Map as MapIcon } from 'lucide-react'
@@ -455,12 +456,16 @@ function App({user,onExitGuest}) {
 function Root(){
  const auth=useSupabaseAuth()
  const [guest,setGuest]=useState(()=>localStorage.getItem('ascension-entry-mode')==='guest')
+ const [access,setAccess]=useState(null)
+ useEffect(()=>{let alive=true;setAccess(null);if(!auth.user)return;const id=auth.user.id;const check=()=>rpc('ascension_access').then(a=>{if(alive)setAccess({...a,id})}).catch(e=>{if(alive)setAccess(a=>a?.id===id?a:{id,error:e.message})});check();const timer=setInterval(check,15000);window.addEventListener('focus',check);return()=>{alive=false;clearInterval(timer);window.removeEventListener('focus',check)}},[auth.user?.id])
  function enterGuest(){localStorage.setItem('ascension-entry-mode','guest');setGuest(true);location.hash='matrix'}
  function exitGuest(){localStorage.removeItem('ascension-entry-mode');setGuest(false);location.hash='matrix'}
  useEffect(()=>{if(auth.user){localStorage.removeItem('ascension-entry-mode');setGuest(false)}},[auth.user?.id])
  if(auth.loading)return <main className="welcome-screen"><section className="welcome-card"><h2>ASCENSION</h2><p>Загрузка…</p></section></main>
  if(auth.recovery||(!auth.user&&!guest))return <Welcome auth={auth} onGuest={enterGuest}/>
+ if(auth.user&&(!access||access.id!==auth.user.id||access.banned||access.error))return <main className="welcome-screen"><section className="welcome-card"><h2>{access?.banned?'Аккаунт заблокирован':access?.error?'Не удалось проверить доступ':'Проверка доступа…'}</h2>{access?.banned&&<p>Обратись к администрации Ascension.</p>}{access?.error&&<p>{access.error}</p>}<button className="btn" onClick={()=>supabase.auth.signOut({scope:'local'})}>Выйти</button></section></main>
  setMediaScope(auth.user?.id)
  return <App key={auth.user?.id||'guest'} user={auth.user} onExitGuest={exitGuest}/>
 }
 createRoot(document.getElementById('root')).render(<Root />)
+

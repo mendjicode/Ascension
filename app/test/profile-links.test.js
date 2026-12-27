@@ -18,6 +18,9 @@ test('Public profile and preview use real scores and clickable publication links
   }
   const author={author:'Tester',authorId:'author-id',profilePublic:true}
   assert.match(renderToStaticMarkup(React.createElement(AuthorLink,{l:author})),/href="#player\/author-id"/)
+  assert.match(renderToStaticMarkup(React.createElement(AuthorLink,{l:{...author,authorRole:'owner'}})),/account-role-owner/)
+  assert.match(renderToStaticMarkup(React.createElement(AuthorLink,{l:author})),/Player/)
   assert.doesNotMatch(renderToStaticMarkup(React.createElement(AuthorLink,{l:{...author,profilePublic:false}})),/href=/)
  }finally{await server.close()}
 })
+

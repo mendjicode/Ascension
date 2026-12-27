@@ -8,7 +8,7 @@ const required=async()=>{const user=await current();if(!user)throw Error('Вой
 export async function api(path,options={}){
  const [route,query='']=path.split('?'),[area,id,action,mediaId]=route.split('/'),method=options.method||'GET'
  const body=typeof options.body==='string'?JSON.parse(options.body):null
- if(area==='session'){const u=await current();return {user:userInfo(u),configured:true,admin:u?.app_metadata?.ascension_admin===true}}
+ if(area==='session'){const u=await current();if(!u)return {user:null,configured:true};const access=await rpc('ascension_access');if(access.banned)throw Error('Аккаунт заблокирован');return {user:{...userInfo(u),role:access.role},configured:true,admin:['owner','moderator'].includes(access.role)}}
  if(area==='auth'){unwrap(await supabase.auth.signOut({scope:id==='logout-all'?'global':'local'}));return {ok:true}}
  if(area==='snapshot'){
   const u=await required()
@@ -38,6 +38,8 @@ export async function api(path,options={}){
   if(!action)return rpc('ascension_detail',{p_id:id})
  }
  if(area==='profiles'&&id)return rpc('ascension_profile',{p_id:id})
+ if(area==='admin'&&id==='list'){const q=new URLSearchParams(query);return rpc('ascension_admin_list',{p_query:q.get('q')||'',p_page:Number(q.get('page'))||0})}
+ if(area==='admin'&&method==='POST'){if(id==='ban')return rpc('ascension_admin_ban',{p_id:body.id,p_email:body.email,p_reason:body.reason});if(id==='unban')return rpc('ascension_admin_unban',{p_id:body.id});if(id==='unban-email')return rpc('ascension_admin_unban_email',{p_email:body.email});if(id==='remove')return rpc('ascension_admin_remove',{p_id:body.id,p_reason:body.reason})}
  if(area==='admin'&&id==='reports')return rpc('ascension_reports')
  if(area==='admin'&&id==='lineups'&&mediaId==='hide')return rpc('ascension_hide',{p_id:action})
  throw Error('Неизвестный запрос')
@@ -51,3 +53,4 @@ export async function downloadRemote(path){
  else throw Error('Неизвестный медиафайл')
  return unwrap(await bucket().download(key))
 }
+

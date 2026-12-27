@@ -11,3 +11,11 @@ GOOGLE_CLIENT_ID = "REPLACE_WITH_GOOGLE_OAUTH_CLIENT_ID"
 ADMIN_USER_IDS = ""
 # To enable cloud mode, create your private D1/R2 and copy the bindings
 # from wrangler.cloud.example.toml. Never commit GOOGLE_CLIENT_SECRET.
+
+# Branch previews serve the Supabase-backed client only. Keep the legacy
+# Worker OAuth API disabled in previews until isolated D1/R2 and OAuth
+# credentials are configured for a dedicated preview environment.
+[previews.vars]
+APP_ORIGIN = "https://preview.invalid"
+GOOGLE_CLIENT_ID = "REPLACE_WITH_GOOGLE_OAUTH_CLIENT_ID"
+ADMIN_USER_IDS = ""
