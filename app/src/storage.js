@@ -1,6 +1,6 @@
 import { STORAGE_KEY, validateData } from './data.js'
 export const PREFERENCES = 'agent-mastery.graphics'
-const cloneInitial = () => ({version:2,scores:{},notes:{},history:[]})
+const cloneInitial = () => ({version:2,scores:{},notes:{},history:[],mains:[],mainsConfirmed:false})
 export function openData(storage, key = STORAGE_KEY) {
   let raw
   try {
