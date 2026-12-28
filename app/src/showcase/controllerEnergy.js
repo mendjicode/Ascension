@@ -233,7 +233,80 @@ function sage(c,s,t,q,p){
     }
   }
 }
-const effects={cosmic,orbital,rebirth,tide,chamber,sage}
+function killjoy(c,s,t,q,p){
+  const pulse=.5+.5*sin(t*1.7);
+  // Amber engineering telemetry and a violet Lockdown field.
+  for(let i=0;i<s*(3+q);i++){
+    const u=fract(t*(.04+.01*(i%3))+i*.618);
+    const x=790+((i*113)%390)+14*sin(t*.6+i),y=630-u*570;
+    dot(c,x,y,3+i%4,i%2?p.primary:p.secondary,sin(Math.PI*u)*(.15+.045*s));
+  }
+  if(s>=2){
+    dot(c,1080,505,55,p.primary,.13+.07*pulse);
+    orbit(c,1080,505,72,25,-.2,t*.38,t*.38+2,p.primary,1.8,.45);
+  }
+  if(s>=3){
+    for(let i=0;i<4;i++){const a=t*.3+i*TAU/4;dot(c,1080+cos(a)*58,505+sin(a)*21,5,p.secondary,.55);}
+    curve(c,[[840,620],[930,540],[1050,590],[1180,455]],p.primary,2,.28);
+  }
+  if(s>=4){
+    for(let i=0;i<s-2;i++){const u=fract(t*.16+i/(s-2));orbit(c,1050,440,48+u*130,18+u*48,-.25,t*.22+i,t*.22+i+1.6,p.secondary,1.7,(1-u)*.58);}
+    dot(c,1050,440,58,p.primary,.15+.08*pulse);
+  }
+  if(s>=6){
+    orbit(c,800,330,430,210,-.32,t*.12,t*.12+1.15,p.secondary,2,.30);
+    orbit(c,800,330,440,220,-.32,-t*.10,-t*.10+1.1,p.primary,1.4,.28);
+  }
+  if(s>=7){
+    dot(c,1050,330,125,p.secondary,.18+.12*pulse);
+    orbit(c,1050,330,155,55,-.25,t*.18,t*.18+2.5,p.secondary,3,.54);
+    for(let i=0;i<8;i++){const a=t*.1+i*TAU/8;star(c,1050+cos(a)*145,330+sin(a)*50,4,p.primary,.58);}
+  }
+  if(s===8){orbit(c,1050,330,205,72,-.25,-t*.14,-t*.14+3,p.primary,3,.62);}
+}
+function deadlock(c,s,t,q,p){
+  const pulse=.5+.5*sin(t*1.4);
+  // Cold-blue nanowire geometry, anchor nodes and the Annihilation tether.
+  for(let i=0;i<s*(3+q);i++){
+    const u=fract(t*(.035+.01*(i%4))+i*.618);
+    const x=780+((i*107)%405)+18*sin(t*.45+i),y=640-u*590;
+    dot(c,x,y,2.5+i%4,p.primary,sin(Math.PI*u)*(.14+.05*s));
+  }
+  if(s>=2){
+    dot(c,1090,475,48,p.primary,.14+.08*pulse);
+    orbit(c,1090,475,65,22,-.3,t*.28,t*.28+2,p.primary,1.6,.45);
+  }
+  if(s>=3){
+    for(let i=0;i<4;i++){const a=t*.2+i*TAU/4;dot(c,1090+cos(a)*70,475+sin(a)*26,5,p.secondary,.55);}
+    curve(c,[[790,610],[910,520],[1040,590],[1185,405]],p.primary,2,.32);
+  }
+  if(s>=4){
+    for(let i=0;i<5;i++){
+      const x=850+i*68, y=250+(i%2)*45;
+      curve(c,[[x,y],[x+40,y-35],[x+55,y+45],[x+100,y+15]],p.secondary,1.4,.28+.08*pulse);
+    }
+    orbit(c,1050,340,150,52,-.25,t*.2,t*.2+1.8,p.primary,1.8,.4);
+  }
+  if(s>=6){
+    orbit(c,760,350,450,235,-.3,-t*.13,-t*.13+1.3,p.primary,2,.34);
+    orbit(c,760,350,460,242,-.3,t*.12,t*.12+1.1,p.secondary,1.4,.36);
+  }
+  if(s>=7){
+    dot(c,1050,300,120,p.primary,.19+.1*pulse);
+    for(let i=0;i<7;i++){
+      const a=t*.16+i*TAU/7;
+      const x=1050+cos(a)*140,y=300+sin(a)*48;
+      orbit(c,x,y,28,10,a,0,TAU,p.secondary,1.8,.45);
+      dot(c,x,y,7,p.primary,.55);
+    }
+    curve(c,[[920,470],[990,400],[1090,390],[1185,300]],p.secondary,3,.48);
+  }
+  if(s===8){
+    orbit(c,1050,300,190,66,-.3,t*.12,t*.12+2.8,p.primary,3,.58);
+    for(let i=0;i<12;i++){const a=t*.08+i*TAU/12;dot(c,1050+cos(a)*182,300+sin(a)*63,5,p.secondary,.64);}
+  }
+}
+const effects={cosmic,orbital,rebirth,tide,chamber,sage,killjoy,deadlock}
 export function drawControllerEnergy(c,p,s,t,quality=1){
   c.clearRect(0,0,W,H)
   if(!s)return
