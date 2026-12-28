@@ -1,6 +1,6 @@
 import { AGENTS, MAPS } from './data.js'
 import {cleanRiotId} from './profileLogic.js'
-export const MAX_IMAGE = 3 * 1024 * 1024
+export const MAX_IMAGE = 5 * 1024 * 1024
 export const MAX_VIDEO = 15 * 1024 * 1024
 export const MEDIA_TYPES = ['image/jpeg','image/png','image/webp','video/mp4','video/webm']
 export const SIDES = ['Attack','Defense']

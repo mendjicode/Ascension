@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {migrateCommunity,emptyCommunity,cleanLineup,deleteLineup,matchLineup} from '../src/community.js'
+import {migrateCommunity,emptyCommunity,cleanLineup,deleteLineup,matchLineup,MAX_IMAGE,MAX_VIDEO,cleanMedia} from '../src/community.js'
 import {validateData} from '../src/data.js'
 import {inspectFile} from '../src/media.js'
 const time='2026-01-01T00:00:00Z'
@@ -24,3 +24,5 @@ test('Personal lineup validation, filters, collection deletion',()=>{
 test('Reject disguised HTML upload', async()=>{
  await assert.rejects(inspectFile(new Blob(['<html>'],{type:'image/png'})))
 })
+
+test('image upload limit is 5 MB while video limit stays 15 MB',()=>{assert.equal(MAX_IMAGE,5*1024*1024);assert.equal(MAX_VIDEO,15*1024*1024);assert.doesNotThrow(()=>cleanMedia({id:'img-5mb',type:'image/jpeg',size:MAX_IMAGE,name:'large.jpg'}));assert.throws(()=>cleanMedia({id:'img-over',type:'image/jpeg',size:MAX_IMAGE+1,name:'too-large.jpg'}),/Некорректный медиафайл/)})
