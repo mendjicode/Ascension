@@ -41,7 +41,7 @@ export async function inspectFile(blob){
 }
 export async function addMedia(file,imagesOnly=false){
  if(!MEDIA_TYPES.includes(file.type)||imagesOnly&&!file.type.startsWith('image/'))throw Error('Поддерживаются JPG, PNG, WebP, MP4 и WebM')
- if(file.size>(file.type.startsWith('video/')?MAX_VIDEO:MAX_IMAGE)||!file.size)throw Error('Изображение до 5 МБ, видео до 15 МБ')
+ if(file.size>(file.type.startsWith('video/')?MAX_VIDEO:MAX_IMAGE)||!file.size)throw Error('Изображение до 10 МБ, видео до 30 МБ')
  await inspectFile(file)
  const ref=cleanMedia({id:uid(),name:file.name.slice(0,160),type:file.type,size:file.size})
  await mediaPut(ref.id,file)

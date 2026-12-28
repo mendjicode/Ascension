@@ -25,4 +25,4 @@ test('Reject disguised HTML upload', async()=>{
  await assert.rejects(inspectFile(new Blob(['<html>'],{type:'image/png'})))
 })
 
-test('image upload limit is 5 MB while video limit stays 15 MB',()=>{assert.equal(MAX_IMAGE,5*1024*1024);assert.equal(MAX_VIDEO,15*1024*1024);assert.doesNotThrow(()=>cleanMedia({id:'img-5mb',type:'image/jpeg',size:MAX_IMAGE,name:'large.jpg'}));assert.throws(()=>cleanMedia({id:'img-over',type:'image/jpeg',size:MAX_IMAGE+1,name:'too-large.jpg'}),/Некорректный медиафайл/)})
+test('image upload limit is 10 MB while video limit stays 30 MB',()=>{assert.equal(MAX_IMAGE,10*1024*1024);assert.equal(MAX_VIDEO,30*1024*1024);assert.doesNotThrow(()=>cleanMedia({id:'img-10mb',type:'image/jpeg',size:MAX_IMAGE,name:'large.jpg'}));assert.throws(()=>cleanMedia({id:'img-over',type:'image/jpeg',size:MAX_IMAGE+1,name:'too-large.jpg'}),/Некорректный медиафайл/)})

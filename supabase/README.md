@@ -30,3 +30,7 @@ The moderation panel is in Profile. Removed publications are hidden tombstones (
 
 ## Public Workshop collections
 Run `migrations/202612290002_workshop_collections.sql` after the author-restore migration. Users can select multiple local lineups, publish a collection of 1–50 originals atomically, browse collection publications and import them in one local save. Members are the same public lineup records as in the regular Workshop: they retain existing likes and moderation, and individual removals immediately disappear from collections. Unpublishing the collection removes the grouping only; individual posts remain online. Downloaded collections retain attribution and cannot be republished as originals.
+
+
+## Media upload limits
+Apply `migrations/202612290003_media_upload_limits.sql` to the Supabase project to raise the private `ascension-media` bucket limit to 30 MB. The app now accepts images up to 10 MB and videos up to 30 MB; per-account storage quota remains unchanged.
