@@ -1,0 +1,9 @@
+Sage artwork assets
+
+Upload the three optimized WebP files from Ascension_Sage_Cards.zip into this directory:
+
+- sage0.webp - Stage I (0-3)
+- sage4.webp - Stage II (4-6)
+- sage7.webp - Stage III (7-8)
+
+The Sage profile, progressive teal crystal/resurrection effects, custom insignia and frame styling are implemented in app/src/showcase/.

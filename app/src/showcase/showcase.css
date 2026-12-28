@@ -1250,3 +1250,12 @@ main[data-still='true'] .ev:is([data-style='resonance'],[data-style='venom'],[da
 
 .ev[data-style='chamber'] {--metal:linear-gradient(112deg,#30233e,#ffe5a0,#dca83e 27%,#4a315b 49%,var(--trim) 70%,#2b1d3d)}
 .ev[data-style='chamber'] .ev-info h2 {text-shadow:0 0 1.2cqw #b78aff70}
+
+.ev[data-style='sage'] {--metal:linear-gradient(112deg,#123b46,#bafff5,#43cbbd 27%,#183f4d 49%,var(--trim) 70%,#102b39)}
+.ev[data-style='sage'] .ev-info h2 {text-shadow:0 0 1.2cqw #55e8d570}
+.ev[data-style='sage'] .ev-crest b {background:radial-gradient(var(--trim),#bafff5 50%,#174b54 72%)}
+
+.ev[data-style='killjoy'] {--metal:linear-gradient(112deg,#4b3513,#fff0a5,#d5a92f 27%,#322344 49%,var(--trim) 70%,#231a36)}
+.ev[data-style='killjoy'] .ev-crest b {background:radial-gradient(var(--trim),#fff0a5 50%,#493018 72%)}
+.ev[data-style='deadlock'] {--metal:linear-gradient(112deg,#153b60,#e1f6ff,#62b8ff 27%,#19304e 49%,var(--trim) 70%,#10243a)}
+.ev[data-style='deadlock'] .ev-crest b {background:radial-gradient(var(--trim),#e1f6ff 50%,#173b5a 72%)}
