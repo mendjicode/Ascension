@@ -158,6 +158,18 @@ export const SIGNATURES = {
     primary: '#55e8d5', secondary: '#b5fff5',
     bio: 'Сейдж управляет жизненной энергией и кристаллами: укрепляет позиции команды, исцеляет союзников и возвращает павших в бой.',
   },
+  Killjoy: {
+    art: threePoses('killjoy'), artFormat: 'portrait', evolution: 'three',
+    style: 'killjoy', title: 'LOCKDOWN',
+    primary: '#f2c64b', secondary: '#b68aff',
+    bio: 'Киллджой превращает изобретательность в оружие: турели, ловушки и автономные устройства контролируют пространство и запирают противников в зоне ультимейта.',
+  },
+  Deadlock: {
+    art: threePoses('deadlock'), artFormat: 'portrait', evolution: 'three',
+    style: 'deadlock', title: 'ANNIHILATION',
+    primary: '#63baff', secondary: '#d9f3ff',
+    bio: 'Дедлок управляет нанонитями и сенсорными системами, создавая смертельно опасные зоны контроля и опутывая противников неразрывной сетью.',
+  },
 }
 
 const tactics = {
