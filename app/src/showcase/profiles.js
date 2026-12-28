@@ -165,7 +165,7 @@ export const SIGNATURES = {
     bio: 'Киллджой превращает изобретательность в оружие: турели, ловушки и автономные устройства контролируют пространство и запирают противников в зоне ультимейта.',
   },
   Deadlock: {
-    art: threePoses('deadlock'), artFormat: 'portrait', evolution: 'three',
+    art: { ...threePoses('deadlock'), 7: './showcase/deadlock7.png' }, artFormat: 'portrait', evolution: 'three',
     style: 'deadlock', title: 'ANNIHILATION',
     primary: '#63baff', secondary: '#d9f3ff',
     bio: 'Дедлок управляет нанонитями и сенсорными системами, создавая смертельно опасные зоны контроля и опутывая противников неразрывной сетью.',
