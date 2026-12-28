@@ -152,6 +152,12 @@ export const SIGNATURES = {
     primary: '#e9b64f', secondary: '#b88aff',
     bio: 'Чембер сочетает безупречный стиль с личным арсеналом: мгновенно занимает выгодные позиции и превращает пространство вокруг себя в оружейную галерею.',
   },
+  Sage: {
+    art: threePoses('sage'), artFormat: 'portrait', evolution: 'three',
+    style: 'sage', title: 'RESURRECTION',
+    primary: '#55e8d5', secondary: '#b5fff5',
+    bio: 'Сейдж управляет жизненной энергией и кристаллами: укрепляет позиции команды, исцеляет союзников и возвращает павших в бой.',
+  },
 }
 
 const tactics = {
