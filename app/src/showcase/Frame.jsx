@@ -1,7 +1,7 @@
 import React, { useId } from 'react'
-import { Eye, Zap, Triangle, Diamond, Eclipse, Scan, Shield, Crosshair, Sparkles, Target, Feather, Waves, Users, Leaf, Radar } from 'lucide-react'
+import { Eye, Zap, Triangle, Diamond, Eclipse, Scan, Shield, Crosshair, Sparkles, Target, Feather, Waves, Users, Leaf, Radar, Crosshair as ChamberMark } from 'lucide-react'
 
-const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond, cosmic: Sparkles, orbital: Target, rebirth: Feather, tide: Waves, resonance: Waves, venom: Shield, seismic: Zap, nightmare: Eye, gekko: Users, skye: Leaf, sova: Target, tejo: Radar }
+const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond, cosmic: Sparkles, orbital: Target, rebirth: Feather, tide: Waves, resonance: Waves, venom: Shield, seismic: Zap, nightmare: Eye, gekko: Users, skye: Leaf, sova: Target, tejo: Radar, chamber: ChamberMark }
 export const roles = { controller: Eclipse, initiator: Scan, sentinel: Shield, duelist: Crosshair }
 export function Insignia({ style }) {
   const Mark = marks[style] || Diamond
@@ -25,6 +25,7 @@ const blades = {
   skye: 'M2 92V34L34 2H102L84 10H38L10 39V75Z M18 70Q35 40 61 28Q45 55 18 70Z',
   sova: 'M2 94V34L34 2H110L92 10H38L10 39V78Z M20 58L54 24 88 58 54 92Z',
   tejo: 'M2 92V34L34 2H112L94 10H38L10 39V78Z M20 72L43 49 58 58 82 29',
+  chamber: 'M2 94V34L34 2H116L98 10H38L10 39V78Z M25 67L53 24 81 67 53 91Z',
 }
 
 const accents = {
@@ -40,6 +41,7 @@ const accents = {
   skye: 'M15 48Q38 12 70 17Q49 30 40 53Q26 64 15 48Z M45 56Q69 34 96 40Q73 48 60 69Z',
   sova: 'M20 40L46 14 72 40 46 66Z M46 14V66 M20 40H72',
   tejo: 'M18 45H39V24H60V45H83V66H60V87H39V66H18Z',
+  chamber: 'M53 12L59 30 77 36 59 42 53 60 47 42 29 36 47 30Z M80 65L86 80 101 86 86 92 80 107 74 92 59 86 74 80Z',
 }
 export function Frame({ stage, style, bottom = false }) {
   const prefix = useId().replace(/[^a-zA-Z0-9]/g, '')
