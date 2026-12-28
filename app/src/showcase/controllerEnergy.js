@@ -180,7 +180,60 @@ function chamber(c,s,t,q,p){
     for(let i=0;i<8;i++){const a=t*.08+i*TAU/8;dot(c,1030+cos(a)*185,115+sin(a)*62,10,p.secondary,.4);}
   }
 }
-const effects={cosmic,orbital,rebirth,tide,chamber}
+function sage(c,s,t,q,p){
+  const pulse=.5+.5*sin(t*1.5);
+  // Teal crystal motes gather around the resurrection focus, clear of the face.
+  for(let i=0;i<s*(3+q);i++){
+    const u=fract(t*(.035+.012*(i%4))+i*.618);
+    const x=790+((i*97)%390)+18*sin(t*.55+i);
+    const y=630-u*570;
+    dot(c,x,y,3+i%5,i%3?p.primary:p.secondary,sin(Math.PI*u)*(.13+.055*s));
+  }
+  if(s>=2){
+    dot(c,1050,250,42,p.primary,.12+.07*pulse);
+    orbit(c,1050,250,62,24,-.35,t*.32,t*.32+2.2,p.primary,1.8,.42);
+  }
+  if(s>=3){
+    for(let i=0;i<5;i++){
+      const u=t*.18+i*TAU/5;
+      star(c,1050+cos(u)*75,250+sin(u)*30,3.5,p.secondary,.52);
+    }
+  }
+  if(s>=4){
+    for(let i=0;i<s-2;i++){
+      const u=fract(t*.14+i/(s-2));
+      orbit(c,1040,270,42+u*100,16+u*38,-.3,t*.25+i,t*.25+i+1.6,i%2?p.primary:p.secondary,1.7,(1-u)*.58);
+    }
+    curve(c,[[800,610],[920,530],[1030,570],[1184,390]],p.primary,2,.26);
+  }
+  if(s>=5){
+    dot(c,1050,250,76,p.primary,.16+.1*pulse);
+    for(let i=0;i<8;i++){
+      const a=t*.12+i*TAU/8;
+      star(c,1050+cos(a)*92,250+sin(a)*40,4,p.secondary,.62);
+    }
+  }
+  if(s>=6){
+    orbit(c,720,330,430,210,-.32,t*.16,t*.16+1.1,p.primary,2.1,.28);
+    orbit(c,720,330,440,220,-.32,-t*.13,-t*.13+1.2,p.secondary,1.4,.34);
+  }
+  if(s>=7){
+    // Resurrection silhouette and radiant vertical ascent.
+    dot(c,1040,190,118,p.primary,.20+.1*pulse);
+    curve(c,[[1040,530],[1030,420],[1045,300],[1040,115]],p.primary,12,.24+.12*pulse);
+    curve(c,[[1040,530],[1030,420],[1045,300],[1040,115]],'#eaffff',2.2,.72);
+    orbit(c,1040,155,100,32,-.2,t*.22,t*.22+2.3,p.secondary,2.3,.54);
+    for(let i=0;i<4;i++)orbit(c,1040,260,55+i*28,22+i*10,-.3,-t*.12+i,-t*.12+i+1.45,p.primary,1.7,.34);
+  }
+  if(s===8){
+    orbit(c,1040,190,160,52,-.2,t*.15,t*.15+2.8,p.secondary,3,.58);
+    for(let i=0;i<18;i++){
+      const a=t*.08+i*TAU/18;
+      star(c,1040+cos(a)*150,190+sin(a)*49,4,p.primary,.62);
+    }
+  }
+}
+const effects={cosmic,orbital,rebirth,tide,chamber,sage}
 export function drawControllerEnergy(c,p,s,t,quality=1){
   c.clearRect(0,0,W,H)
   if(!s)return
