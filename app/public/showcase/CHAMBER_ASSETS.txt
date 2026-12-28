@@ -1,0 +1,9 @@
+Chamber artwork assets
+
+Upload these three optimized WebP files from the companion archive into this directory:
+
+- chamber0.webp (Stage I, mastery 0-3)
+- chamber4.webp (Stage II, mastery 4-6)
+- chamber7.webp (Stage III, mastery 7-8)
+
+The profile, progressive gold-violet frame emblem and dimensional armory VFX are already implemented in app/src/showcase/.
