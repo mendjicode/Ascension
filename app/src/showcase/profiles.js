@@ -146,6 +146,12 @@ export const SIGNATURES = {
     primary: '#f4b64f', secondary: '#ffe2a0',
     bio: 'Техо планирует и координирует удары по заданным маршрутам, превращая точную разведку и расчёт в разрушительную огневую поддержку.',
   },
+  Chamber: {
+    art: threePoses('chamber'), artFormat: 'portrait', evolution: 'three',
+    style: 'chamber', title: 'RENDEZVOUS',
+    primary: '#e9b64f', secondary: '#b88aff',
+    bio: 'Чембер сочетает безупречный стиль с личным арсеналом: мгновенно занимает выгодные позиции и превращает пространство вокруг себя в оружейную галерею.',
+  },
 }
 
 const tactics = {

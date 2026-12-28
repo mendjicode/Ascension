@@ -146,7 +146,41 @@ function tide(c,s,t,q,p){
     dot(c,1080,585,150,p.primary,.30+.12*sin(t*1.4)**2)
   }
 }
-const effects={cosmic,orbital,rebirth,tide}
+function chamber(c,s,t,q,p){
+  const pulse=.5+.5*sin(t*1.35);
+  // Amber-gold cards and a violet dimensional armory orbit behind Chamber.
+  for(let i=0;i<s*(2+q);i++){
+    const u=fract(t*.035+i*.618),a=i*2.399+t*.12;
+    const x=820+cos(a)*(105+u*175),y=330+sin(a*.8)*(90+u*145);
+    dot(c,x,y,4+i%4,i%2?p.primary:p.secondary,sin(Math.PI*u)*(.16+.045*s));
+  }
+  if(s>=2)orbit(c,1010,300,82,28,-.35,t*.22,t*.22+1.6,p.secondary,1.8,.4);
+  if(s>=3){
+    dot(c,1030,260,70,p.primary,.13+.07*pulse);
+    for(let i=0;i<3;i++)orbit(c,1015,285,95+i*27,34+i*9,-.35,-t*.16+i,-t*.16+i+1.55,i%2?p.secondary:p.primary,1.5,.38);
+  }
+  if(s>=4){
+    // Floating rectangular weapon-card glints, kept clear of the character.
+    for(let i=0;i<4;i++){
+      const a=t*.16+i*TAU/4,x=1010+cos(a)*150,y=250+sin(a)*95;
+      c.save();c.translate(x,y);c.rotate(-.28+sin(t+i)*.06);c.globalAlpha=.22+.12*pulse;
+      c.strokeStyle=i%2?p.secondary:p.primary;c.lineWidth=1.5;c.strokeRect(-10,-16,20,32);c.restore();
+    }
+  }
+  if(s>=5)orbit(c,990,300,190,75,-.3,t*.12,t*.12+2.3,p.primary,2,.42);
+  if(s>=6){dot(c,1015,290,125,p.secondary,.14+.09*pulse);orbit(c,1005,292,225,96,-.3,-t*.09,-t*.09+1.8,p.secondary,2.2,.46);}
+  if(s>=7){
+    // The dimensional mask's radiant crown / aperture.
+    dot(c,1030,115,145,p.primary,.19+.1*pulse);
+    orbit(c,1030,115,150,44,-.15,t*.1,t*.1+2.2,p.secondary,3,.48);
+    orbit(c,1030,115,112,32,-.15,-t*.13,-t*.13+2.6,'#fff0c8',2,.52);
+  }
+  if(s===8){
+    orbit(c,1030,115,205,70,-.15,t*.08,t*.08+2.8,p.primary,3,.58);
+    for(let i=0;i<8;i++){const a=t*.08+i*TAU/8;dot(c,1030+cos(a)*185,115+sin(a)*62,10,p.secondary,.4);}
+  }
+}
+const effects={cosmic,orbital,rebirth,tide,chamber}
 export function drawControllerEnergy(c,p,s,t,quality=1){
   c.clearRect(0,0,W,H)
   if(!s)return
