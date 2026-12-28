@@ -1,7 +1,7 @@
 import React, { useId } from 'react'
-import { Eye, Zap, Triangle, Diamond, Eclipse, Scan, Shield, Crosshair, Sparkles, Target, Feather, Waves, Users, Leaf, Radar, Crosshair as ChamberMark } from 'lucide-react'
+import { Eye, Zap, Triangle, Diamond, Eclipse, Scan, Shield, Crosshair, Sparkles, Target, Feather, Waves, Users, Leaf, Radar } from 'lucide-react'
 
-const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond, cosmic: Sparkles, orbital: Target, rebirth: Feather, tide: Waves, resonance: Waves, venom: Shield, seismic: Zap, nightmare: Eye, gekko: Users, skye: Leaf, sova: Target, tejo: Radar, chamber: ChamberMark }
+const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond, cosmic: Sparkles, orbital: Target, rebirth: Feather, tide: Waves, resonance: Waves, venom: Shield, seismic: Zap, nightmare: Eye, gekko: Users, skye: Leaf, sova: Target, tejo: Radar, chamber: Crosshair }
 export const roles = { controller: Eclipse, initiator: Scan, sentinel: Shield, duelist: Crosshair }
 export function Insignia({ style }) {
   const Mark = marks[style] || Diamond
