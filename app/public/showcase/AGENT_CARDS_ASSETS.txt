@@ -1,0 +1,11 @@
+Ascension agent card artwork bundle
+
+The complete nine-image bundle is provided as Ascension_Sage_Killjoy_Deadlock_Cards.zip in the conversation.
+Copy all files from its showcase/ directory into app/public/showcase/ on this branch:
+
+Sage: sage0.webp, sage4.webp, sage7.webp
+Killjoy: killjoy0.webp, killjoy4.webp, killjoy7.webp
+Deadlock: deadlock0.webp, deadlock4.webp, deadlock7.webp
+
+Stage thresholds: suffix 0 = levels 0-3; suffix 4 = levels 4-6; suffix 7 = levels 7-8.
+Keep this pull request in draft until all nine image files are added and the app build passes.
