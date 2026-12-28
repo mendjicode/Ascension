@@ -26,3 +26,7 @@ update auth.users set raw_app_meta_data = coalesce(raw_app_meta_data, '{}'::json
 ```
 
 The moderation panel is in Profile. Removed publications are hidden tombstones (preventing re-publication with the same local ID), with a moderation audit record. Account bans block the authenticated application, including stale JWTs, and optional email bans reject Auth inserts/changes. Guests can still use the local-only app. Email unban does not lift an account ban unless the account is also unbanned. Use the private Storage dashboard/API to remove a deleted user's objects before deleting that Auth account; database foreign keys cascade snapshots and workshop posts. For email replacement, use the existing owner's email-change flow, confirming the new email as required by Auth; the user's UUID and progress remain unchanged. Never commit personal emails, admin secrets, or live user identifiers.
+
+
+## Public Workshop collections
+Run `migrations/202612290002_workshop_collections.sql` after the author-restore migration. Users can select multiple local lineups, publish a collection of 1–50 originals atomically, browse collection publications and import them in one local save. Members are the same public lineup records as in the regular Workshop: they retain existing likes and moderation, and individual removals immediately disappear from collections. Unpublishing the collection removes the grouping only; individual posts remain online. Downloaded collections retain attribution and cannot be republished as originals.

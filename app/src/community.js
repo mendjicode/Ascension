@@ -44,7 +44,7 @@ export function cleanProfile(v={}){
 export function cleanCommunity(v){
  if(!v||typeof v!=='object')throw Error('Неверные данные сообщества')
  const notes=unique(list(v.notes??[],1000,cleanNote)),lineups=unique(list(v.lineups??[],500,cleanLineup))
- const collections=unique(list(v.collections??[],200,c=>({...base({...c,tags:[]}),items:[...new Set(list(c.items??[],500,cleanId))].filter(id=>lineups.some(l=>l.id===id)),public:c.public===true})))
+ const collections=unique(list(v.collections??[],200,c=>({...base({...c,tags:[]}),items:[...new Set(list(c.items??[],500,cleanId))].filter(id=>lineups.some(l=>l.id===id)),public:c.public===true,...(c.origin?{origin:{id:cleanId(c.origin.id),author:cleanText(c.origin.author,60,'автор')}}:{})})))
  return {notes,lineups,collections,profile:cleanProfile(v.profile)}
 }
 export function migrateCommunity(data){
@@ -67,3 +67,4 @@ export function matchLineup(l,f){
  return (!f.agent||l.agent===f.agent)&&(!f.map||l.map===f.map)&&(!f.side||l.side===f.side)&&(!f.difficulty||l.difficulty===f.difficulty)&&(!f.site||l.site.toLowerCase().includes(f.site.toLowerCase()))&&(!f.ability||l.ability.toLowerCase().includes(f.ability.toLowerCase()))&&(!f.favorite||l.favorite)&&(!q||[l.title,l.description,l.steps,l.purpose,...l.tags].join(' ').toLowerCase().includes(q))
 }
 export function deleteLineup(c,id){return {...c,lineups:c.lineups.filter(l=>l.id!==id),collections:c.collections.map(v=>({...v,items:v.items.filter(k=>k!==id)}))}}
+

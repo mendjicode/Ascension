@@ -27,6 +27,14 @@ export async function api(path,options={}){
   }
   return {ok:true}
  }
+ if(area==='collections'){
+  await required()
+  const q=new URLSearchParams(query)
+  if(!id&&method==='POST')return rpc('ascension_collection_publish',{p_local_id:cleanId(body.collection.id),p_title:body.collection.title,p_lineups:body.lineups.map(cleanLineup),p_author:body.author||'Игрок Ascension'})
+  if(!id||id==='mine')return rpc('ascension_collection_feed',{p_query:q.get('q')||'',p_page:Number(q.get('page'))||0,p_mine:id==='mine'})
+  if(method==='DELETE')return rpc('ascension_collection_unpublish',{p_id:id})
+  return rpc('ascension_collection_detail',{p_id:id})
+ }
  if(area==='workshop'){
   await required()
   if(!id&&method==='POST')return rpc('ascension_publish',{p_lineup:cleanLineup(body.lineup),p_author:body.author||'Игрок Ascension'})
@@ -53,4 +61,5 @@ export async function downloadRemote(path){
  else throw Error('Неизвестный медиафайл')
  return unwrap(await bucket().download(key))
 }
+
 
