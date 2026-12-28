@@ -1,7 +1,7 @@
 import React, { useId } from 'react'
 import { Eye, Zap, Triangle, Diamond, Eclipse, Scan, Shield, Crosshair, Sparkles, Target, Feather, Waves, Users, Leaf, Radar } from 'lucide-react'
 
-const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond, cosmic: Sparkles, orbital: Target, rebirth: Feather, tide: Waves, resonance: Waves, venom: Shield, seismic: Zap, nightmare: Eye, gekko: Users, skye: Leaf, sova: Target, tejo: Radar, chamber: Crosshair }
+const marks = { shadow: Diamond, speed: Zap, machine: Triangle, intel: Eye, standard: Diamond, cosmic: Sparkles, orbital: Target, rebirth: Feather, tide: Waves, resonance: Waves, venom: Shield, seismic: Zap, nightmare: Eye, gekko: Users, skye: Leaf, sova: Target, tejo: Radar, chamber: Crosshair, sage: Sparkles }
 export const roles = { controller: Eclipse, initiator: Scan, sentinel: Shield, duelist: Crosshair }
 export function Insignia({ style }) {
   const Mark = marks[style] || Diamond
@@ -26,6 +26,7 @@ const blades = {
   sova: 'M2 94V34L34 2H110L92 10H38L10 39V78Z M20 58L54 24 88 58 54 92Z',
   tejo: 'M2 92V34L34 2H112L94 10H38L10 39V78Z M20 72L43 49 58 58 82 29',
   chamber: 'M2 94V34L34 2H116L98 10H38L10 39V78Z M25 67L53 24 81 67 53 91Z',
+  sage: 'M2 94V34L34 2H116L98 10H38L10 39V78Z M53 10L63 37 90 47 63 57 53 84 43 57 16 47 43 37Z',
 }
 
 const accents = {
@@ -42,6 +43,7 @@ const accents = {
   sova: 'M20 40L46 14 72 40 46 66Z M46 14V66 M20 40H72',
   tejo: 'M18 45H39V24H60V45H83V66H60V87H39V66H18Z',
   chamber: 'M53 12L59 30 77 36 59 42 53 60 47 42 29 36 47 30Z M80 65L86 80 101 86 86 92 80 107 74 92 59 86 74 80Z',
+  sage: 'M53 8L61 34 87 47 61 60 53 88 43 60 17 47 43 34Z M92 72L97 85 110 91 97 97 92 110 86 97 73 91 86 85Z',
 }
 export function Frame({ stage, style, bottom = false }) {
   const prefix = useId().replace(/[^a-zA-Z0-9]/g, '')
@@ -174,6 +176,7 @@ export function Badge({ stage, style }) {
           />
         )}
         {stage >= 4 && accents[style] && <g className="ev-badge-detail" stroke="var(--trim)" fill="none">
+          {style === 'sage' && <g><path d='M90 18L99 45 126 55 99 65 90 92 81 65 54 55 81 45Z M35 112L42 132 62 139 42 146 35 166 28 146 8 139 28 132Z' /><path d='M145 112L150 126 164 132 150 138 145 152 140 138 126 132 140 126Z' /></g>}
           {style === 'cosmic' && <ellipse cx="90" cy="96" rx="85" ry="66" transform="rotate(-35 90 96)" strokeDasharray="22 10 2 8" />}
           {style === 'orbital' && <path d="M56 19H124 M17 59V78M163 59V78 M17 119V133 M163 119V133 M56 173H124" strokeWidth="2" />}
           {style === 'rebirth' && <path d="M25 67Q0 24 52 34Q31 40 25 67 M155 67Q180 24 128 34Q149 40 155 67 M37 147Q54 172 72 163 M143 147Q126 172 108 163" />}
