@@ -1793,3 +1793,19 @@ button:disabled {
 @media(max-width:650px){.mains-editor{grid-template-columns:1fr}.achievement-summary{padding:15px;gap:10px}.achievement-total{gap:7px}.achievement-total b{font-size:30px}.achievement-summary p{font-size:12px}.achievement-summary svg{width:24px}.achievement-notice{right:15px;bottom:16px}.achievement-filters label{flex:1}.achievement-filters select{width:100%;min-width:0}}
 .fullscreen .preview-tabs {display:none}
 main[data-still=true] ~ .achievement-notice {animation:none}
+
+
+/* The reserve is visually distinct from the filled main-agent star. */
+.star.bench-star,.bench-star{color:#8fadd1;fill:none}
+.pool-bench-heading{margin:10px 0 2px!important;color:#8fadd1!important}
+.pool-reserve .pic{width:29px;height:29px}
+.pool-count{font:600 13px Inter,sans-serif;color:var(--mute)}
+.pool-slots{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-bottom:10px}
+.pool-slot{display:grid;gap:3px;text-align:left;padding:8px 9px;border:1px solid var(--line);border-radius:8px;background:var(--flat);min-height:44px}
+.pool-slot>span{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--mute)}
+.pool-slot>b{font-size:13px;overflow-wrap:normal;min-width:0}
+.pool-slot[aria-pressed=true]{border-color:var(--tone);background:color-mix(in srgb,var(--tone) 12%,var(--flat))}
+.pool-slot.bench[aria-pressed=true]{border-color:#8fadd1;background:#202b3c}
+.pool-slot.bench>span{color:#8fadd1}
+.main-option:disabled{opacity:.55}
+.bench-clear{display:flex;align-items:center;gap:5px;margin-top:8px;min-height:32px;font-size:12px;color:#a9bad1}

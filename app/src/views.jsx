@@ -42,7 +42,7 @@ import {
   DESCRIPTIONS,
   COLORS,
   statistics,
-  getScore,
+  getScore, benchOf, poolOf,
 } from './data.js'
 import { ACHIEVEMENTS, achievementCount, mainsOf } from './achievements.js'
 import { Film, RatingFace, syncMatrixScroll, Choice, MonitorReadout, color } from './effects/Effects.jsx'
@@ -74,6 +74,11 @@ export function Pic({ name }) {
     </span>
   )
 }
+function PoolStar({data,name,size=13}) {
+  const main=mainsOf(data).includes(name), reserve=benchOf(data).includes(name)
+  if(!main&&!reserve)return null
+  return <Star size={size} className={main?'star':'star bench-star'} fill={main?'currentColor':'none'} aria-label={main?'Мейн':'Bench'}><title>{main?'Мейн':'Bench'}</title></Star>
+}
 function Bar({ n, tint }) {
   return (
     <div className="bar">
@@ -82,6 +87,7 @@ function Bar({ n, tint }) {
   )
 }
 export function Sidebar({ page, agent, data, maps, settings, problem, open, close, editMains, user }) {
+  const reserve=benchOf(data)
   return (
     <>
       {open && <button className="backdrop" aria-label="Закрыть меню" onClick={close} />}
@@ -107,14 +113,15 @@ export function Sidebar({ page, agent, data, maps, settings, problem, open, clos
           ))}
         </nav>
         <div className="sidebar-pool">
-          <h4 className="pool-heading">Мой пул <button className="pool-edit" title="Изменить мейнов" aria-label="Изменить мейнов" onClick={editMains}><Pencil size={14}/></button></h4>
-          {mainsOf(data).map((name) => {
+          <h4 className="pool-heading">Мой пул <button className="pool-edit" title="Изменить состав" aria-label="Изменить состав" onClick={editMains}><Pencil size={14}/></button></h4>
+          {poolOf(data).map((name,i) => {
             const progress = score(data, name, maps)
-            return <a href={href(name)} key={name} onClick={close} className={agent === name ? 'current' : ''} style={{'--main-tone':roleOf(name).color}}>
+            const bench=reserve.includes(name)
+            return <React.Fragment key={name}>{bench&&i===mainsOf(data).length&&<h4 className="pool-bench-heading">Bench</h4>}<a href={href(name)} onClick={close} className={(agent === name ? 'current' : '')+(bench?' pool-reserve':'')} style={{'--main-tone':roleOf(name).color}}>
               <Pic name={name} />
               <span className="pool-info"><b>{name}</b><span className="pool-track" aria-hidden="true"><i style={{width:progress+'%'}} /></span></span>
               <span className="pool-percent">{progress}%</span>
-            </a>
+            </a></React.Fragment>
           })}
         </div>
         <div className="sidebar-foot">
@@ -205,7 +212,7 @@ export function Overview({ data, maps }) {
             Мой пул
           </p>
           <b>
-            {statistics(data, mainsOf(data), maps).percent}
+            {statistics(data, poolOf(data), maps).percent}
             <em>%</em>
           </b>
         </div>
@@ -257,7 +264,7 @@ function MobileMatrix({agents,data,maps,edit}) {
       return <div key={name} className="mobile-agent-row">
         <a href={href(name)} className="mobile-agent-link">
           <Pic name={name}/>
-          <div><b>{name} {mainsOf(data).includes(name)&&<Star size={12} fill="currentColor"/>}</b>
+          <div><b>{name} <PoolStar {...{data,name}} size={12}/></b>
             <small>{roleOf(name).singular} · {pct}%</small><Bar n={pct}/></div>
         </a>
         <div className="mobile-score"><Rating key={map} {...{name,map,data,edit}}/><span>{LEVELS[level]}</span></div>
@@ -272,9 +279,10 @@ export function Roster({ data, maps, edit, grid, role, setRole, query, setQuery,
   const agents = (
     role === 'mains'
       ? mainsOf(data)
+      : role === 'bench' ? benchOf(data)
       : role !== 'all'
         ? ROLES.find((r) => r.id === role).agents
-        : [...mainsOf(data), ...names.filter((n) => !mainsOf(data).includes(n))]
+        : [...poolOf(data), ...names.filter((n) => !poolOf(data).includes(n))]
   ).filter(matched)
   return (
     <>
@@ -283,6 +291,7 @@ export function Roster({ data, maps, edit, grid, role, setRole, query, setQuery,
           {[
             ['all', 'Все'],
             ['mains', 'Мейны', Star],
+            ['bench', 'Bench', Layers],
             ...ROLES.map((r, i) => [r.id, r.name, roleIcons[i]]),
           ].map(([id, label, Icon]) => (
             <button key={id} aria-pressed={role === id} onClick={() => setRole(id)}>
@@ -316,8 +325,7 @@ export function Roster({ data, maps, edit, grid, role, setRole, query, setQuery,
               </thead>
               <tbody>
                 {agents.map((name) => {
-                  const main = mainsOf(data).includes(name),
-                    pct = score(data, name, maps)
+                  const pct = score(data, name, maps)
                   return (
                     <tr key={name}>
                       <th>
@@ -327,7 +335,7 @@ export function Roster({ data, maps, edit, grid, role, setRole, query, setQuery,
                             <b>{name}</b>
                             <small>{roleOf(name).singular}</small>
                           </div>
-                          {main && <Star className="star" size={13} fill="currentColor" />}
+                          <PoolStar {...{data,name}}/>
                         </a>
                       </th>
                       {maps.map((map, i) => (
@@ -365,7 +373,7 @@ export function Roster({ data, maps, edit, grid, role, setRole, query, setQuery,
                 <div>
                   <small>{r.singular}</small>
                   <h2>
-                    {name} {mainsOf(data).includes(name) && <Star size={15} fill="currentColor" className="star" />}
+                    {name} <PoolStar {...{data,name}} size={15}/>
                   </h2>
                   <Bar n={pct} />
                   <b>{pct}%</b>
@@ -394,7 +402,7 @@ export function Roster({ data, maps, edit, grid, role, setRole, query, setQuery,
 export function Agent(props) {
   const {data,agent,maps} = props
   const st = statistics(data, [agent], maps)
-  return <AgentShowcase {...props} stats={st} main={mainsOf(data).includes(agent)}
+  return <AgentShowcase {...props} stats={st} main={mainsOf(data).includes(agent)} bench={benchOf(data).includes(agent)}
     breakdown={<Breakdown title="Распределение мастерства"
       entries={st.counts.map((n,i)=>[i + ' · ' + LEVELS[i], st.total ? 100*n/st.total : 0, COLORS[i], n])} />}
     history={<Activity data={data.history.filter(h => h.agent === agent)} search />}
@@ -748,4 +756,5 @@ export function Bench({ exit, settings, blocked }) {
     </section>
   )
 }
+
 

@@ -100,14 +100,18 @@ export function fitBlockFrame(block,width,height,ratio=1){
   return {x0,y0,scale,ratio,cropW,cropH,left:(width-cropW)/2,top:(height-cropH)/2}
 }
 
-export function layoutBlockLabels(points,frame,width,height){
+export function layoutBlockLabels(points,frame,width,height,measureText){
   if(!frame)return []
   const placed=[]
   const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n))
   const font=width<420?10:12, h=font+10
   for(const p of points){
     const ax=frame.left+(p.x-frame.x0)*frame.scale,ay=frame.top+(p.y-frame.y0)*frame.scale/frame.ratio
-    const w=Math.min(width-8,Math.max(39,p.text.length*font*.59+12))
+    // The font is measured in CSS pixels. A conservative fallback protects
+    // Cyrillic/wide characters when canvas or the webfont is unavailable.
+    const measured=measureText?.(p.text,font)
+    const textWidth=Number.isFinite(measured)&&measured>0?measured:Array.from(p.text).length*font*.9
+    const w=Math.min(width-8,Math.max(39,Math.ceil(textWidth)+12))
     let best=null,score=Infinity
     // Include candidates above, below, left/right, and farther away. Penalize
     // overlapping labels far more heavily than distance from the actual point.
@@ -127,3 +131,4 @@ export function layoutBlockLabels(points,frame,width,height){
   }
   return placed
 }
+

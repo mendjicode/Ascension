@@ -2,7 +2,7 @@ import {rpc,supabase} from './supabase.js'
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Download, Settings2, X, Menu, Check, AlertTriangle, Grid2X2, Users, Trophy, BookOpen, Map as MapIcon } from 'lucide-react'
-import { statistics, ACTIVE, KEY, STORAGE_KEY, getScore, validateData, changeScore } from './data'
+import { statistics, ACTIVE, KEY, STORAGE_KEY, getScore, validateData, changeScore, validateBench } from './data'
 import { unlockAchievements, validateMains } from './achievements'
 import { Achievements, MainsEditor, AchievementNotice } from './progression'
 import { openData, commit, readPreferences, PREFERENCES } from './storage'
@@ -237,9 +237,10 @@ function App({user,onExitGuest}) {
       return false
     }
   }
-  function saveMains(mains) {
+  function saveMains(mains, bench) {
     try {
-      if (persist({...data,mains:validateMains(mains),mainsConfirmed:true})) say('Состав сохранён')
+      const primary = validateMains(mains)
+      if (persist({...data,mains:primary,bench:validateBench(bench,primary),mainsConfirmed:true})) say('Состав сохранён')
     } catch(e) {setWarning(e.message)}
   }
   function saveCommunity(value) {
@@ -468,4 +469,5 @@ function Root(){
  return <App key={auth.user?.id||'guest'} user={auth.user} onExitGuest={exitGuest}/>
 }
 createRoot(document.getElementById('root')).render(<Root />)
+
 

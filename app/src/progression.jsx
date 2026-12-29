@@ -1,6 +1,6 @@
 import React, { useState } from 'react'
 import { Trophy, Star, Lock, Check, Compass, Target, Users, Shield, X } from 'lucide-react'
-import { ROLES } from './data'
+import { ROLES, benchOf, selectPoolAgent } from './data'
 import { ACHIEVEMENTS, CATEGORIES, RARITIES, achievementProgress, achievementCount, mainsOf } from './achievements'
 import { Pic } from './views'
 
@@ -42,14 +42,33 @@ export function Achievements({data}) {
 }
 
 export function MainsEditor({data,save,cancel}) {
-  const [draft,setDraft] = useState(()=>ROLES.map(r=>mainsOf(data).find(n=>r.agents.includes(n))||''))
+  const [draft,setDraft] = useState(()=>ROLES.map(r=>({
+    main:mainsOf(data).find(n=>r.agents.includes(n))||'',
+    bench:benchOf(data).find(n=>r.agents.includes(n))||''
+  })))
+  const [slots,setSlots] = useState(()=>ROLES.map(()=> 'main'))
+  const update=(i,slot,name)=>setDraft(old=>old.map((pair,j)=>i===j?selectPoolAgent(pair,slot,name):pair))
+  const count=draft.reduce((n,p)=>n+Number(Boolean(p.main))+Number(Boolean(p.bench)),0)
   return <>
-    <h2 id="modal-title">Мои мейны</h2><p>Выбери одного агента каждой роли. Оценки и история не изменятся.</p>
-    <div className="mains-editor">{ROLES.map((r,i)=><section key={r.id} className="main-role" style={{'--tone':r.color}}>
-      <h3>{r.singular} <span>{draft[i]||'Не выбран'}</span></h3>
-      <div className="main-options">{r.agents.map(name=><button type="button" className="main-option" aria-pressed={draft[i]===name} key={name} onClick={()=>setDraft(old=>old.map((n,j)=>i===j?name:n))}><Pic name={name}/><span>{name}</span>{draft[i]===name&&<Check size={14}/>}</button>)}</div>
-    </section>)}</div>
-    <div className="actions right"><button className="btn" onClick={cancel}>Отмена</button><button className="btn primary" disabled={draft.some(n=>!n)} onClick={()=>save(draft)}><Check size={16}/> Сохранить состав</button></div>
+    <h2 id="modal-title">Мой пул <small className="pool-count">{count}/8</small></h2>
+    <p>Выбери мейна и, при желании, запасного агента (Bench) для каждой роли. Оценки и история не изменятся.</p>
+    <div className="mains-editor">{ROLES.map((r,i)=>{
+      const pair=draft[i], slot=slots[i]
+      return <section key={r.id} className="main-role" style={{'--tone':r.color}}>
+        <h3>{r.singular}</h3>
+        <div className="pool-slots" role="group" aria-label={'Состав: '+r.singular}>
+          {[['main','Мейн'],['bench','Bench']].map(([key,label])=><button type="button" className={'pool-slot '+key} key={key} aria-pressed={slot===key} disabled={key==='bench'&&!pair.main} onClick={()=>setSlots(old=>old.map((s,j)=>i===j?key:s))}>
+            <span><Star size={13} fill={key==='main'?'currentColor':'none'}/>{label}</span>
+            <b>{pair[key]||'Не выбран'}</b>
+          </button>)}
+        </div>
+        <div className="main-options">{r.agents.map(name=><button type="button" className="main-option" aria-pressed={pair[slot]===name} disabled={slot==='bench'&&pair.main===name} key={name} onClick={()=>update(i,slot,name)}>
+          <Pic name={name}/><span>{name}</span>{pair.main===name?<Star size={13} fill="currentColor" className="star"/>:pair.bench===name?<Star size={13} className="bench-star"/>:null}
+        </button>)}</div>
+        {slot==='bench'&&pair.bench&&<button type="button" className="bench-clear" onClick={()=>update(i,'bench','')}><X size={14}/> Убрать из Bench</button>}
+      </section>
+    })}</div>
+    <div className="actions right"><button className="btn" onClick={cancel}>Отмена</button><button className="btn primary" disabled={draft.some(p=>!p.main)} onClick={()=>save(draft.map(p=>p.main),draft.map(p=>p.bench).filter(Boolean))}><Check size={16}/> Сохранить состав</button></div>
   </>
 }
 
@@ -60,3 +79,4 @@ export function AchievementNotice({items,close}) {
     <button className="icon-btn" onClick={close} aria-label="Закрыть уведомление"><X size={17}/></button>
   </div>
 }
+

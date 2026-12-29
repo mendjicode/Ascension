@@ -39,6 +39,32 @@ export const ACTIVE = ['Abyss', 'Bind', 'Corrode', 'Haven', 'Lotus', 'Summit', '
 export const ARCHIVE = ['Ascent', 'Breeze', 'Fracture', 'Icebox', 'Pearl', 'Split']
 export const MAPS = [...ACTIVE, ...ARCHIVE]
 export const MAINS = ['Omen', 'KAY/O', 'Cypher', 'Neon']
+// Optional reserve agents: at most one per role, distinct from its main.
+export function validateBench(bench, mains = MAINS) {
+  if (!Array.isArray(bench) || bench.length > ROLES.length ||
+      bench.some(n => !ROLES.some(r => r.agents.includes(n) &&
+        r.agents.some(a => mains.includes(a))) || mains.includes(n)) ||
+      ROLES.some(r => bench.filter(n => r.agents.includes(n)).length > 1))
+    throw Error('Выбери не более одного запасного агента каждой роли, отличного от мейна.')
+  return ROLES.flatMap(r => bench.filter(n => r.agents.includes(n)))
+}
+// Tolerant reader for legacy snapshots and untrusted public profile stats.
+export function benchOf(data) {
+  const mains = Array.isArray(data.mains) ? data.mains : data.mains === undefined ? MAINS : []
+  const bench = Array.isArray(data.bench) ? data.bench : []
+  return ROLES.flatMap(r => {
+    if (!r.agents.some(n => mains.includes(n))) return []
+    const candidate = r.agents.find(n => bench.includes(n) && !mains.includes(n))
+    return candidate ? [candidate] : []
+  })
+}
+export const poolOf = data => [...(data.mains ?? MAINS), ...benchOf(data)]
+// Selecting the other slot's agent swaps places rather than losing a selection.
+export function selectPoolAgent(pair, slot, name) {
+  if (slot === 'main') return {main:name,bench:pair.bench===name?pair.main:pair.bench}
+  if (!pair.main || name===pair.main) return pair
+  return {...pair,bench:name}
+}
 export const MAX_LEVEL = 8
 export const LEVELS = [
   'Не изучен',
@@ -122,6 +148,7 @@ export function validateData(input) {
       throw Error('Некорректный состав мейнов.')
     result.mains = input.mains.length ? ROLES.map(r => input.mains.find(n => r.agents.includes(n))) : []
   }
+  if (input.bench !== undefined) result.bench = validateBench(input.bench, result.mains ?? MAINS)
   if (input.mainsConfirmed !== undefined) {
     if (typeof input.mainsConfirmed !== 'boolean') throw Error('Некорректный статус мейнов.')
     result.mainsConfirmed = input.mainsConfirmed
@@ -162,3 +189,4 @@ export function statistics(data, agents, maps) {
     average: vals.length ? points / vals.length : 0,
   }
 }
+

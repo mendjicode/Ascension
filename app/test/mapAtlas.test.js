@@ -64,3 +64,19 @@ test('community labels are independent and detailed crop fits every point withou
   for(const l of ls){assert.ok(l.ax>=0&&l.ax<=w&&l.ay>=0&&l.ay<=h);assert.ok(l.x>=0&&l.y>=0&&l.x+l.w<=w&&l.y+l.h<=h)}
  }
 })
+
+test('localized callout boxes use actual measured text width and stay within the viewport',async()=>{
+ const {fitBlockFrame,layoutBlockLabels}=await import('../src/mapAtlas.js')
+ const names=['Ящик','Платформа','Дефолт','Край плента','Верх плента','Мост A']
+ const points=names.map((text,i)=>({text,x:.3+i*.06,y:.2+i*.05}))
+ for(const [w,h] of [[320,385],[700,600]]){
+  const frame=fitBlockFrame(null,w,h)
+  const labels=layoutBlockLabels(points,frame,w,h,(text,font)=>text.length*font*.82)
+  for(const l of labels){
+   assert.ok(l.w>=Math.ceil(l.p.text.length*l.font*.82)+12)
+   assert.ok(l.x>=4&&l.x+l.w<=w-4)
+  }
+  const fallback=layoutBlockLabels(points,frame,w,h)
+  for(const l of fallback)assert.ok(l.w>=Math.ceil(l.p.text.length*l.font*.82)+12)
+ }
+})

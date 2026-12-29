@@ -16,6 +16,11 @@ test('Public profile and preview use real scores and clickable publication links
    assert.match(html,/aria-label="Omen, Bind: Практик"[^>]+data-level="3">3<\/span>/)
    assert.equal((html.match(/href="#workshop\/published-id"/g)||[]).length,2)
   }
+  const publicPool={...info,mains:['Omen','KAY/O','Cypher','Neon'],stats:{bench:['Clove','Sova','Killjoy','Jett','Omen','Unknown']}}
+  const poolHtml=renderToStaticMarkup(React.createElement(ProfileCard,{info:publicPool}))
+  assert.match(poolHtml,/Bench · Запасные агенты/)
+  for(const name of ['Clove','Sova','Killjoy','Jett'])assert.match(poolHtml,new RegExp(name+'</span>'))
+  assert.doesNotMatch(poolHtml,/Unknown<\/span>/)
   const author={author:'Tester',authorId:'author-id',profilePublic:true}
   assert.match(renderToStaticMarkup(React.createElement(AuthorLink,{l:author})),/href="#player\/author-id"/)
   assert.match(renderToStaticMarkup(React.createElement(AuthorLink,{l:{...author,authorRole:'owner'}})),/account-role-owner/)

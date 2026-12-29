@@ -24,6 +24,13 @@ export function MapAtlas(){
   const [loaded,setLoaded]=useState(false)
   const [ratio,setRatio]=useState(1)
   const [size,setSize]=useState({width:0,height:0})
+  const [fontRevision,setFontRevision]=useState(0)
+  useEffect(()=>{
+    let active=true
+    // Relayout after the actual bold font is ready, including Cyrillic glyphs.
+    document.fonts?.load('700 12px Inter','Ящик Платформа Дефолт').catch(()=>{}).then(()=>{if(active)setFontRevision(v=>v+1)})
+    return()=>{active=false}
+  },[])
   const viewport=useRef(null)
   const mapImage=useRef(null)
   useEffect(()=>{
@@ -45,7 +52,11 @@ export function MapAtlas(){
     return (block?.points||[]).filter(p=>!search||p.text.toLocaleLowerCase().includes(search))
   },[block,query])
   const frame=useMemo(()=>fitBlockFrame(zoomBlock,size.width,size.height,ratio),[zoomBlock,size.width,size.height,ratio])
-  const labels=useMemo(()=>layoutBlockLabels(block?.points||[],frame,size.width,size.height),[block,frame,size.width,size.height])
+  const labels=useMemo(()=>{
+    const ctx=document.createElement('canvas').getContext('2d')
+    const measure=ctx?(text,font)=>{ctx.font='700 '+font+'px Inter, Arial, sans-serif';return ctx.measureText(text).width}:undefined
+    return layoutBlockLabels(block?.points||[],frame,size.width,size.height,measure)
+  },[block,frame,size.width,size.height,fontRevision])
   useEffect(()=>()=>{if(zoomTimer.current)clearTimeout(zoomTimer.current)},[])
   const selectMap=next=>{
     if(next===name)return
@@ -115,7 +126,7 @@ export function MapAtlas(){
                 <span aria-hidden="true" className="atlas-callout-anchor" style={{left:ax,top:ay,'--marker-tone':toneFor(p.type)}}/>
                 <button type="button" className={'atlas-callout-label'+(selected===p.id?' atlas-marker-selected':'')}
                   style={{left:x,top:y,width:w,height:h,fontSize:font,'--marker-tone':toneFor(p.type)}} title={p.text}
-                  aria-pressed={selected===p.id} onClick={()=>setSelected(selected===p.id?null:p.id)}>{p.text}</button>
+                  aria-pressed={selected===p.id} onClick={()=>setSelected(selected===p.id?null:p.id)}><span>{p.text}</span></button>
               </React.Fragment>
             })}
           </div>}
@@ -147,3 +158,4 @@ export function MapAtlas(){
     </div>
   </section>
 }
+

@@ -1,6 +1,6 @@
 import {supabase,rpc,unwrap,userInfo} from './supabase.js'
 import {cleanLineup,cleanId,migrateCommunity} from './community.js'
-import {validateData,statistics,AGENTS,ACTIVE} from './data.js'
+import {validateData,statistics,AGENTS,ACTIVE,benchOf} from './data.js'
 import {achievementCount,mainsOf} from './achievements.js'
 const bucket=()=>supabase.storage.from('ascension-media')
 const current=async()=>{const {session}=unwrap(await supabase.auth.getSession());return session?.user||null}
@@ -15,7 +15,7 @@ export async function api(path,options={}){
   if(method==='GET'){const row=unwrap(await supabase.from('ascension_snapshots').select('revision,snapshot,updated_at').eq('user_id',u.id).maybeSingle());return {revision:row?.revision||0,snapshot:row?.snapshot||null}}
   const data=migrateCommunity(validateData(body.snapshot.data)),prefs=body.snapshot.prefs
   const s=statistics(data,AGENTS.map(a=>a.name),ACTIVE)
-  return rpc('ascension_save_snapshot',{p_user:body.userId,p_revision:body.revision,p_snapshot:{data,prefs},p_stats:{percent:s.percent,points:s.points,average:s.average,achievements:achievementCount(data)},p_mains:mainsOf(data)})
+  return rpc('ascension_save_snapshot',{p_user:body.userId,p_revision:body.revision,p_snapshot:{data,prefs},p_stats:{percent:s.percent,points:s.points,average:s.average,achievements:achievementCount(data),bench:benchOf(data)},p_mains:mainsOf(data)})
  }
  if(area==='media'&&method==='PUT'){
   const u=await required(),key=u.id+'/'+cleanId(id),b=options.body

@@ -173,7 +173,7 @@ const tabs = [
 ]
 
 export function AgentShowcase(props) {
-  const { stats, agent, maps, prefs, main, blocked, transition, breakdown, history } = props
+  const { stats, agent, maps, prefs, main, bench, blocked, transition, breakdown, history } = props
   const [tab, setTab] = useState(0)
   const stage = stageOf(stats.average)
   const profile = useMemo(() => profileOf(agent), [agent])
@@ -204,7 +204,7 @@ export function AgentShowcase(props) {
         <a className="ev-back" href="#agents">
           <ArrowLeft />
           Агенты / {agent}
-          {main && <Star aria-label="Мой пул" fill="currentColor" />}
+          {main && <Star aria-label="Мейн" fill="currentColor" />}{bench && <Star className="bench-star" aria-label="Bench"><title>Bench</title></Star>}
         </a>
         <Badge stage={stage} style={profile.style} />
         <div className="ev-info">
@@ -263,3 +263,4 @@ export function EvolutionNotice({ agent, change, stage }) {
     </div>
   )
 }
+
