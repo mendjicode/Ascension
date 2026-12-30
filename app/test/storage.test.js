@@ -12,7 +12,7 @@ function browser(raw) {
 test('A new player starts with blank scores without writing on load', () => {
   const store = browser()
   const opened = openData(store)
-  assert.deepEqual(opened.data, {version:2,scores:{},notes:{},history:[]})
+  assert.deepEqual(opened.data, {version:2,scores:{},notes:{},history:[],mains:[],mainsConfirmed:false})
   assert.notEqual(opened.data, INITIAL)
   assert.equal(store.getItem('agent-mastery.v1'), null)
 })
